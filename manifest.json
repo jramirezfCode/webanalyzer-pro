@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "WebAnalyzer Pro",
+  "version": "3.2",
+  "description": "Auditoria SEO y tecnica de paginas individuales o sitios completos. Detecta tecnologias, valida meta tags, schema, estructura y da recomendaciones. ES/EN.",
+  "permissions": ["activeTab", "scripting", "tabs", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WebAnalyzer Pro"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
