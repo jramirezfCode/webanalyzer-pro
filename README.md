@@ -8,7 +8,7 @@
 
 ---
 
-## ✨ Funcionalidades v3.0
+## ✨ Funcionalidades v3.3
 
 | Módulo | Descripción |
 |--------|-------------|
