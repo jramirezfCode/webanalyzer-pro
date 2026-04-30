@@ -624,6 +624,7 @@ function render(d){
   });
   document.getElementById("tech").innerHTML=techHtml||'<p style="font-size:13px;color:var(--ink3);padding:10px 0">'+T("no_tech")+'</p>';
 
+<<<<<<< HEAD
   // SEO básico — con detalle de H1s reales
   let h1DetailHtml = mkSR("Title",d.seo.title)+mkSR("Meta Description",d.seo.desc)+mkSR("Canonical",d.seo.canonical)+mkSR("Robots",d.seo.robots);
   // Mostrar H1: estado + lista de los H1 reales encontrados
@@ -652,6 +653,9 @@ function render(d){
     h1DetailHtml += '</div>';
   }
   document.getElementById("seo-basic").innerHTML = h1DetailHtml;
+=======
+  document.getElementById("seo-basic").innerHTML=mkSR("Title",d.seo.title)+mkSR("Meta Description",d.seo.desc)+mkSR("Canonical",d.seo.canonical)+mkSR("Robots",d.seo.robots)+mkSR("H1",d.seo.h1);
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   document.getElementById("seo-og").innerHTML=mkSR("og:title",d.seo.og_title)+mkSR("og:description",d.seo.og_desc)+mkSR("og:image",d.seo.og_image)+mkSR("og:url",d.seo.og_url);
   document.getElementById("seo-tw").innerHTML=mkSR("twitter:card",d.seo.tw_card)+mkSR("twitter:title",d.seo.tw_title)+mkSR("twitter:description",d.seo.tw_desc);
 
@@ -680,6 +684,7 @@ function render(d){
   ];
   document.getElementById("cont-checks").innerHTML=checks.map(c=>
     '<div class="sr"><div style="flex:1;min-width:0"><div class="sr-key">'+c.l+'</div><div class="sr-val">'+c.v+'</div><div class="sr-hint">'+c.h+'</div></div><span class="badge '+(c.s==="ok"?"b-ok":c.s==="warn"?"b-warn":"b-err")+'">'+(c.s==="ok"?T("ok"):c.s==="warn"?T("warn"):T("missing"))+'</span></div>'
+<<<<<<< HEAD
   ).join("")
   // Mostrar lista de imágenes sin alt si las hay
   + (d.images.sinAlt > 0 && d.images.sinAltList && d.images.sinAltList.length > 0 ? (
@@ -691,6 +696,9 @@ function render(d){
     (d.images.sinAlt > d.images.sinAltList.length ? '<div style="font-size:11px;color:var(--warn);padding:4px 0">... y '+(d.images.sinAlt - d.images.sinAltList.length)+' más</div>' : "") +
     '</div>'
   ) : "");
+=======
+  ).join("");
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
 
   const iL=d.links.filter(l=>l.type==="interno").length;
   const eL=d.links.filter(l=>l.type==="externo").length;

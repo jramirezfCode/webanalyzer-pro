@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 // content.js v3.3 — extrae información completa de la página
 // © Conexión Digital MM — CC BY-NC 4.0
+=======
+// content.js — se ejecuta en la página activa y extrae toda la información
+// Este script tiene acceso completo al DOM de la página, igual que Wappalyzer
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "analyze") {
@@ -10,13 +15,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       sendResponse({ success: false, error: e.message });
     }
   }
+<<<<<<< HEAD
   return true;
+=======
+  return true; // mantener canal abierto para respuesta async
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
 });
 
 function extractPageData() {
   const html = document.documentElement.innerHTML;
   const h = html.toLowerCase();
 
+<<<<<<< HEAD
+=======
+  // ── META HELPER ──────────────────────────────────────
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   const getMeta = (name) => {
     const el = document.querySelector(`meta[name="${name}"]`) ||
                 document.querySelector(`meta[property="${name}"]`);
@@ -28,6 +41,7 @@ function extractPageData() {
   const desc = getMeta("description");
   const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "";
   const robots = getMeta("robots");
+<<<<<<< HEAD
 
   // H1s — capturar texto Y xpath/selector para mostrar en UI
   const h1elements = [...document.querySelectorAll("h1")];
@@ -49,6 +63,9 @@ function extractPageData() {
     })),
   };
 
+=======
+  const h1els = [...document.querySelectorAll("h1")].map(e => e.innerText?.trim()).filter(Boolean);
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   const h2count = document.querySelectorAll("h2").length;
   const h3count = document.querySelectorAll("h3").length;
   const og_title = getMeta("og:title");
@@ -73,6 +90,7 @@ function extractPageData() {
     });
   });
 
+<<<<<<< HEAD
   // ── IMÁGENES — detalladas ────────────────────────────
   const imgs = [...document.querySelectorAll("img")];
   const imgTotal = imgs.length;
@@ -86,6 +104,12 @@ function extractPageData() {
       height: i.naturalHeight || i.height || 0,
     }));
   const imgSinAlt = imgs.filter(i => !i.getAttribute("alt") || i.getAttribute("alt").trim() === "").length;
+=======
+  // ── IMÁGENES ─────────────────────────────────────────
+  const imgs = [...document.querySelectorAll("img")];
+  const imgTotal = imgs.length;
+  const imgSinAlt = imgs.filter(i => !i.getAttribute("alt")).length;
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   const imgWebp = imgs.filter(i => (i.getAttribute("src") || "").toLowerCase().includes(".webp")).length;
   const imgLazy = imgs.filter(i => i.getAttribute("loading") === "lazy").length;
 
@@ -126,6 +150,7 @@ function extractPageData() {
   return {
     pageUrl,
     title, desc, canonical, robots,
+<<<<<<< HEAD
     h1s, h2count, h3count,
     headingsDetail,
     og_title, og_desc, og_image, og_url,
@@ -138,6 +163,13 @@ function extractPageData() {
       webp: imgWebp,
       lazy: imgLazy
     },
+=======
+    h1s: h1els, h2count, h3count,
+    og_title, og_desc, og_image, og_url,
+    tw_card, tw_title, tw_desc,
+    schemaTypes, schemaData,
+    images: { total: imgTotal, sinAlt: imgSinAlt, webp: imgWebp, lazy: imgLazy },
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
     wordCount,
     links,
     security: { isHttps, hasCookiePolicy, hasPrivacy, hasViewport, hasFavicon },
@@ -148,6 +180,7 @@ function extractPageData() {
 function detectTech(h, rawHtml, pageUrl) {
   const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.getAttribute("href") || "");
   const scripts = [...document.querySelectorAll("script[src]")].map(s => s.getAttribute("src") || "");
+<<<<<<< HEAD
   const inlineScripts = [...document.querySelectorAll("script:not([src])")].map(s => s.textContent || "").join(" ").toLowerCase();
   const allSrc = [...stylesheets, ...scripts].join(" ").toLowerCase();
   const generator = document.querySelector('meta[name="generator"]')?.getAttribute("content") || "";
@@ -155,11 +188,19 @@ function detectTech(h, rawHtml, pageUrl) {
   let globalVars = "";
   try { globalVars = Object.keys(window).join(" ").toLowerCase(); } catch(e) {}
 
+=======
+  const allSrc = [...stylesheets, ...scripts].join(" ").toLowerCase();
+  const generator = document.querySelector('meta[name="generator"]')?.getAttribute("content") || "";
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   const add = (arr, name, confidence = "Alta", version = "") => arr.push({ name, confidence, version });
 
   const cms = [], tema = [], plugins = [], frameworks = [], libs = [], ui = [], analytics = [], cdn = [], fonts = [], server = [], misc = [];
 
+<<<<<<< HEAD
   // ── CMS ──────────────────────────────────────────────
+=======
+  // CMS
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   const isWP = h.includes("wp-content") || h.includes("wp-includes") || /wordpress/i.test(generator);
   if (isWP) add(cms, "WordPress", "Alta", (/wordpress\s+([\d.]+)/i.exec(generator) || [])[1] || "");
   if (h.includes("shopify")) add(cms, "Shopify");
@@ -175,11 +216,19 @@ function detectTech(h, rawHtml, pageUrl) {
   if (h.includes("magento")) add(cms, "Magento");
   if (h.includes("woocommerce")) add(cms, "WooCommerce");
 
+<<<<<<< HEAD
   // ── TEMA WP ──────────────────────────────────────────
   if (isWP) {
     const themeMatch = rawHtml.match(/\/wp-content\/themes\/([^\/'\"]+)/i);
     const themeName = (themeMatch?.[1] || "").toLowerCase();
     const themeVer = (/(?:child-theme|theme)\s*version['\":\s]+([\d.]+)/i.exec(rawHtml) || [])[1] || "";
+=======
+  // TEMA WP
+  if (isWP) {
+    const themeMatch = rawHtml.match(/\/wp-content\/themes\/([^\/'"]+)/i);
+    const themeName = (themeMatch?.[1] || "").toLowerCase();
+    const themeVer = (/(?:child-theme|theme)\s*version['":\s]+([\d.]+)/i.exec(rawHtml) || [])[1] || "";
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
     if (themeName.includes("hello-elementor") || themeName.includes("hello_elementor")) add(tema, "Hello Elementor", "Alta", themeVer);
     else if (themeName.includes("astra")) add(tema, "Astra", "Alta", themeVer);
     else if (themeName.includes("generatepress")) add(tema, "GeneratePress", "Alta", themeVer);
@@ -194,12 +243,21 @@ function detectTech(h, rawHtml, pageUrl) {
     }
   }
 
+<<<<<<< HEAD
   // ── PLUGINS WP ───────────────────────────────────────
   if (isWP) {
     if (h.includes("elementor")) add(plugins, "Elementor", "Alta", (/elementor['\":\s\/]+([\d.]+)/i.exec(rawHtml) || [])[1] || "");
     if (h.includes("yoast") || h.includes("wpseo")) add(plugins, "Yoast SEO", "Alta");
     if (h.includes("rank-math") || h.includes("rankmath")) add(plugins, "Rank Math", "Alta");
     if (h.includes("wpforms")) add(plugins, "WPForms", "Alta", (/wpforms['\":\s\/]+([\d.]+)/i.exec(rawHtml) || [])[1] || "");
+=======
+  // PLUGINS WP
+  if (isWP) {
+    if (h.includes("elementor")) add(plugins, "Elementor", "Alta", (/elementor['":\s\/]+([\d.]+)/i.exec(rawHtml) || [])[1] || "");
+    if (h.includes("yoast") || h.includes("wpseo")) add(plugins, "Yoast SEO", "Alta");
+    if (h.includes("rank-math") || h.includes("rankmath")) add(plugins, "Rank Math", "Alta");
+    if (h.includes("wpforms")) add(plugins, "WPForms", "Alta", (/wpforms['":\s\/]+([\d.]+)/i.exec(rawHtml) || [])[1] || "");
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
     if (h.includes("contact-form-7") || h.includes("wpcf7")) add(plugins, "Contact Form 7", "Alta");
     if (h.includes("akismet")) add(plugins, "Akismet", "Alta");
     if (h.includes("elementskit")) add(plugins, "ElementsKit", "Alta");
@@ -214,6 +272,7 @@ function detectTech(h, rawHtml, pageUrl) {
     if (h.includes("cookiebot")) add(plugins, "Cookiebot", "Alta");
   }
 
+<<<<<<< HEAD
   // ── FRAMEWORKS JS ────────────────────────────────────
   // React — detectar por múltiples señales
   const hasReact = h.includes("react") || h.includes("reactdom") ||
@@ -247,6 +306,20 @@ function detectTech(h, rawHtml, pageUrl) {
   }
 
   // ── LIBRERÍAS ─────────────────────────────────────────
+=======
+  // FRAMEWORKS JS
+  if (!isWP && (h.includes("react") || h.includes("reactdom"))) add(frameworks, "React", "Media", (/react[@\/]([\d.]+)/i.exec(allSrc) || [])[1] || "");
+  if (h.includes("vue.js") || h.includes("data-v-")) add(frameworks, "Vue.js", "Media");
+  if (h.includes("ng-version") || h.includes("angular.min")) add(frameworks, "Angular", "Media");
+  if (h.includes("styled-component")) add(frameworks, "styled-components", "Alta");
+  if (h.includes("emotion")) add(frameworks, "Emotion", "Alta");
+  if (h.includes("react-router")) add(frameworks, "React Router", "Alta");
+  if (h.includes("framer-motion")) add(frameworks, "Framer Motion", "Alta");
+  if (h.includes("backbone.js") || h.includes("backbone.min")) add(frameworks, "Backbone.js", "Alta", (/backbone[.@\/]([\d.]+)/i.exec(allSrc) || [])[1] || "");
+  if (h.includes("marionette")) add(frameworks, "Marionette.js", "Alta");
+
+  // LIBRERÍAS
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   if (h.includes("jquery")) add(libs, "jQuery", "Alta", (/jquery[.-]([\d.]+)/i.exec(allSrc) || [])[1] || "");
   if (h.includes("jquery-migrate")) add(libs, "jQuery Migrate", "Alta");
   if (h.includes("jquery.ui") || h.includes("jquery-ui")) add(libs, "jQuery UI", "Alta");
@@ -258,6 +331,7 @@ function detectTech(h, rawHtml, pageUrl) {
   if (h.includes("select2")) add(libs, "Select2", "Alta");
   if (h.includes("tippy")) add(libs, "Tippy.js", "Alta");
   if (h.includes("nprogress")) add(libs, "NProgress", "Alta");
+<<<<<<< HEAD
   if (h.includes("tinymce")) add(libs, "TinyMCE", "Alta");
   if (h.includes("mediaelement")) add(libs, "MediaElement.js", "Alta");
   if (h.includes("popper.js") || h.includes("@popperjs")) add(libs, "Popper", "Alta");
@@ -304,12 +378,30 @@ function detectTech(h, rawHtml, pageUrl) {
   if (allSrc.includes("chakra") || h.includes("chakra-ui")) add(ui, "Chakra UI", "Alta");
 
   // ── ANALYTICS ─────────────────────────────────────────
+=======
+  if (h.includes("plupload")) add(libs, "Plupload", "Alta");
+  if (h.includes("tinymce")) add(libs, "TinyMCE", "Alta");
+  if (h.includes("twemoji")) add(libs, "Twitter Emoji (Twemoji)", "Alta");
+  if (h.includes("mediaelement")) add(libs, "MediaElement.js", "Alta");
+  if (h.includes("popper.js") || h.includes("@popperjs")) add(libs, "Popper", "Alta");
+
+  // UI
+  if (h.includes("bootstrap")) add(ui, "Bootstrap", "Alta", (/bootstrap[.-]([\d.]+)/i.exec(allSrc) || [])[1] || "");
+  if (h.includes("tailwind")) add(ui, "Tailwind CSS", "Alta");
+  if (h.includes("materialui") || h.includes("@mui/")) add(ui, "Material UI", "Alta");
+
+  // ANALYTICS
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   if (h.includes("google-analytics") || h.includes("gtag(") || h.includes("analytics.js")) add(analytics, "Google Analytics", "Alta");
   if (h.includes("googletagmanager") || h.includes("gtm.js")) add(analytics, "Google Tag Manager", "Alta");
   if (h.includes("hotjar")) add(analytics, "Hotjar", "Alta");
   if (h.includes("fbq(") || h.includes("fbevents.js")) add(analytics, "Facebook Pixel", "Alta");
   if (h.includes("doubleclick") || h.includes("floodlight")) add(analytics, "DoubleClick Floodlight", "Alta");
+<<<<<<< HEAD
   if (h.includes("clarity.ms") || allSrc.includes("clarity.ms")) add(analytics, "Microsoft Clarity", "Alta");
+=======
+  if (h.includes("clarity.ms")) add(analytics, "Microsoft Clarity", "Alta");
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   if (h.includes("crisp.chat")) add(analytics, "Crisp Chat", "Alta");
   if (h.includes("intercom")) add(analytics, "Intercom", "Alta");
   if (h.includes("tawk.to")) add(analytics, "Tawk.to", "Alta");
@@ -318,20 +410,33 @@ function detectTech(h, rawHtml, pageUrl) {
   if (h.includes("mixpanel")) add(analytics, "Mixpanel", "Alta");
   if (h.includes("tiktok") && (h.includes("pixel") || h.includes("ttq"))) add(analytics, "TikTok Pixel", "Alta");
   if (h.includes("joinchat") || h.includes("wa.me")) add(analytics, "WhatsApp Business", "Alta");
+<<<<<<< HEAD
   if (h.includes("segment.com") || allSrc.includes("segment.com")) add(analytics, "Segment", "Alta");
   if (allSrc.includes("amplitude") || h.includes("amplitude")) add(analytics, "Amplitude", "Alta");
 
   // ── CDN ───────────────────────────────────────────────
+=======
+
+  // CDN
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   if (h.includes("cdnjs.cloudflare")) add(cdn, "cdnjs", "Alta");
   if (h.includes("jsdelivr")) add(cdn, "jsDelivr", "Alta");
   if (h.includes("unpkg.com")) add(cdn, "unpkg", "Alta");
 
+<<<<<<< HEAD
   // ── FUENTES ───────────────────────────────────────────
   if (h.includes("fonts.googleapis.com") || h.includes("fonts.gstatic.com")) add(fonts, "Google Font API", "Alta");
   if (h.includes("font-awesome") || h.includes("fontawesome")) add(fonts, "Font Awesome", "Alta", (/font.awesome[.-\/]([\d.]+)/i.exec(allSrc) || [])[1] || "");
   if (allSrc.includes("typekit") || h.includes("typekit")) add(fonts, "Adobe Fonts (Typekit)", "Alta");
 
   // ── SERVIDOR ─────────────────────────────────────────
+=======
+  // FUENTES
+  if (h.includes("fonts.googleapis.com") || h.includes("fonts.gstatic.com")) add(fonts, "Google Font API", "Alta");
+  if (h.includes("font-awesome") || h.includes("fontawesome")) add(fonts, "Font Awesome", "Alta", (/font.awesome[.-\/]([\d.]+)/i.exec(allSrc) || [])[1] || "");
+
+  // SERVIDOR
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   if (h.includes("cloudflare")) add(server, "Cloudflare", "Alta");
   if (h.includes("netlify")) add(server, "Netlify", "Alta");
   if (h.includes("_vercel") || h.includes("vercel.app")) add(server, "Vercel", "Alta");
@@ -342,6 +447,7 @@ function detectTech(h, rawHtml, pageUrl) {
   if (h.includes("hostinger")) add(server, "Hostinger", "Alta");
   if (h.includes("litespeed")) add(server, "LiteSpeed", "Alta");
 
+<<<<<<< HEAD
   // Detectar lenguaje de programación del servidor por extensiones/headers
   if (h.includes(".php") || h.includes("php")) add(misc, "PHP", "Media", (/php\/([\d.]+)/i.exec(rawHtml) || [])[1] || "");
   if (isWP || h.includes("mysql")) add(misc, "MySQL", "Media");
@@ -358,5 +464,12 @@ function detectTech(h, rawHtml, pageUrl) {
   // Open Graph protocol tag
   if (h.includes('prefix="og:') || h.includes("og:type")) add(misc, "Open Graph", "Alta");
 
+=======
+  // MISC
+  if (h.includes("php")) add(misc, "PHP", "Media", (/php\/([\d.]+)/i.exec(rawHtml) || [])[1] || "");
+  if (isWP || h.includes("mysql")) add(misc, "MySQL", "Media");
+  if (h.includes("/feed/") || h.includes("rss+xml")) add(misc, "RSS", "Alta");
+
+>>>>>>> 9f98082cddfc4e8511121b1c76c97b44e7fcecfa
   return { cms, tema, plugins, frameworks, libs, ui, analytics, cdn, fonts, server, misc };
 }
