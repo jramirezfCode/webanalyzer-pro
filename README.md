@@ -21,7 +21,7 @@
 | 🔗 **Links** | Links internos y externos con conteo |
 | 🔥 **Soluciones** | Recomendaciones paso a paso + prioridad de errores |
 
-### Nuevas funciones v3.0
+### Nuevas funciones v3.3
 - 🌐 **Toggle ES/EN** — idioma automático según el navegador, cambio con un clic
 - 🔥 **Pestaña Soluciones** — qué hacer + prioridad (CRÍTICO / ALTO / MEDIO / BAJO)
 - 📄 **PDF bilingüe** — reporte exportable incluye sección de recomendaciones
@@ -52,7 +52,7 @@
 
 ```
 webanalyzer-conexion/
-├── manifest.json     # Config MV3 — v3.0
+├── manifest.json     # Config MV3 — v3.3
 ├── popup.html        # UI del popup con todas las pestañas
 ├── popup.js          # Lógica: i18n, análisis, render, PDF, soluciones
 ├── content.js        # Script inyectado en la página analizada
@@ -94,7 +94,7 @@ Problemas cubiertos: title, meta description, H1, canonical, HTTPS, og:image, Sc
 ```bash
 git init
 git add .
-git commit -m "WebAnalyzer Pro v3.0 - i18n + Soluciones + Auditor de sitio"
+git commit -m "WebAnalyzer Pro v3.3 - i18n + Soluciones + Auditor de sitio"
 git branch -M main
 git remote add origin https://github.com/tu-usuario/webanalyzer-conexion.git
 git push -u origin main
@@ -123,4 +123,4 @@ Para uso comercial, contacta directamente.
 
 ---
 
-**WebAnalyzer Pro v3.0** | by Conexión Digital MM 🚀
+**WebAnalyzer Pro v3.3** | by Conexión Digital MM 🚀
