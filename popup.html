@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<title>WebAnalyzer Pro</title>
+<style>
+:root{
+  --bg:#F0F0ED;--surface:#FFFFFF;--surface2:#F5F5F2;
+  --ink:#111111;--ink2:#333333;--ink3:#777777;
+  --border:#D8D8D4;--accent:#2563EB;--accent-bg:#E8F0FF;
+  --green:#0A5C3A;--green-bg:#D4EDDE;
+  --red:#B91C1C;--red-bg:#FEE2E2;
+  --warn:#92400E;--warn-bg:#FEF3C7;
+}
+[data-theme="dark"]{
+  --bg:#1C1C1A;--surface:#2C2C2A;--surface2:#383836;
+  --ink:#F0F0ED;--ink2:#CCCCCA;--ink3:#888886;
+  --border:#444442;--accent:#60A5FA;--accent-bg:#1E3358;
+  --green:#34D399;--green-bg:#064E3B;
+  --red:#F87171;--red-bg:#7F1D1D;
+  --warn:#FCD34D;--warn-bg:#78350F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{width:560px;height:600px;overflow:hidden}
+body{
+  width:560px;height:600px;overflow:hidden;
+  font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;
+  display:flex;flex-direction:column;
+}
+/* HEADER */
+.hdr{flex-shrink:0;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.logo-name{font-size:14px;font-weight:700;color:var(--ink)}
+.logo-sub{font-size:10px;color:var(--ink3)}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.btn-ctrl{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 11px;cursor:pointer;font-size:11px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:5px;font-family:inherit;transition:border-color .15s}
+.btn-ctrl svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-ctrl:hover{border-color:var(--accent);color:var(--accent)}
+.btn-lang{min-width:36px;justify-content:center;letter-spacing:.4px}
+/* TABS */
+.tabs-wrap{flex-shrink:0;background:var(--surface);border-bottom:2px solid var(--border);padding:0 16px;display:flex;gap:0;overflow-x:auto;}
+.tabs-wrap::-webkit-scrollbar{height:0}
+.tab{padding:9px 11px;font-size:12px;font-weight:600;color:var(--ink3);cursor:pointer;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;background:none;font-family:inherit;}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-sol{position:relative}
+.tab-sol .tab-dot{position:absolute;top:5px;right:2px;width:7px;height:7px;background:var(--red);border-radius:50%;display:none;border:1.5px solid var(--surface);}
+.tab-sol.has-issues .tab-dot{display:block}
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px;}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+/* LOADING / ERROR */
+.loading{text-align:center;padding:40px 0}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:13px;color:var(--ink3)}
+.err-box{background:var(--red-bg);border:1px solid var(--red);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--red);line-height:1.6;display:none}
+/* SCORE */
+.score-row{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.s-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:3px}
+.s-num{font-size:30px;font-weight:800;line-height:1}
+.s-desc{font-size:12px;color:var(--ink2);margin-top:3px}
+.s-url{font-size:11px;color:var(--ink3);font-family:monospace;margin-left:auto;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+/* STATS */
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 10px;text-align:center}
+.stat .sv{font-size:22px;font-weight:800;color:var(--ink)}
+.stat .sl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:2px}
+/* SITE AUDIT CTA */
+.site-cta{display:flex;align-items:center;gap:12px;width:100%;background:linear-gradient(90deg,#2563EB 0%,#3B82F6 100%);border:none;border-radius:11px;padding:11px 14px;cursor:pointer;margin-bottom:10px;color:#fff;text-align:left;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 2px 4px rgba(37,99,235,.18);}
+.site-cta:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(37,99,235,.28)}
+.site-cta:active{transform:translateY(0)}
+.site-cta-icon{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.site-cta-icon svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.site-cta-text{flex:1}
+.site-cta-title{font-size:13px;font-weight:700}
+.site-cta-sub{font-size:10.5px;color:rgba(255,255,255,.85);margin-top:2px;line-height:1.35}
+.site-cta-arrow{font-size:18px;font-weight:700;opacity:.85;flex-shrink:0}
+/* PANELS */
+.panel{display:none}
+.panel.on{display:block}
+.legend{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--ink2);line-height:1.5}
+.sec{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;margin:12px 0 6px;display:flex;align-items:center;gap:5px}
+.sec:first-child{margin-top:0}
+.sec svg{width:13px;height:13px;flex-shrink:0}
+/* TECH */
+.tc{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--surface);margin-bottom:5px}
+.tc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tc-name{font-size:13px;font-weight:700;color:var(--ink)}
+.tc-ver{font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:1px 6px;border-radius:4px;margin-left:4px}
+.tc-conf{font-size:10px;color:var(--ink3);margin-left:4px}
+.tc-desc{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.4}
+/* SEO ROWS */
+.sr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.sr:last-child{border-bottom:none}
+.sr-key{font-size:13px;font-weight:700;color:var(--ink)}
+.sr-val{font-size:11px;color:var(--ink3);margin-top:3px;word-break:break-all;line-height:1.4;max-width:280px}
+.sr-hint{font-size:10px;color:var(--ink3);margin-top:2px;font-style:italic}
+/* BADGES */
+.badge{display:inline-flex;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;white-space:nowrap}
+.b-ok{background:var(--green-bg);color:var(--green)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-err{background:var(--red-bg);color:var(--red)}
+.b-info{background:var(--accent-bg);color:var(--accent)}
+.b-gray{background:var(--surface2);color:var(--ink3);border:1px solid var(--border)}
+/* SCHEMA */
+.sc-types{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.sc-pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:monospace;font-size:11px;color:var(--ink2);overflow:auto;max-height:200px;white-space:pre-wrap;word-break:break-all;line-height:1.5}
+/* CONTENIDO */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cb{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.cb .cv{font-size:18px;font-weight:800;color:var(--ink)}
+.cb .cl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:2px}
+.cb .cd{font-size:11px;color:var(--ink3);margin-top:4px;line-height:1.4}
+/* LINKS */
+.ls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.lb{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 10px;text-align:center}
+.lb .lv{font-size:20px;font-weight:800}
+.lb .ll{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-top:2px}
+.li{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.li:last-child{border-bottom:none}
+.li-url{flex:1;font-family:monospace;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ALERTS */
+.ai{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)}
+.ai:last-child{border-bottom:none}
+.ai-icon{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:800;margin-top:1px}
+.ic-ok{background:var(--green-bg);color:var(--green)}
+.ic-warn{background:var(--warn-bg);color:var(--warn)}
+.ic-err{background:var(--red-bg);color:var(--red)}
+.ai-msg{font-size:13px;color:var(--ink2);flex:1;line-height:1.4}
+/* ACTIONS */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.abtn{padding:10px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+.abtn svg{width:14px;height:14px;flex-shrink:0}
+.a-pdf{background:var(--ink);color:#fff}
+.a-pdf svg{stroke:#fff;fill:none;stroke-width:2}
+.a-pdf:hover{opacity:.85}
+.a-copy{background:var(--surface2);color:var(--ink2);border:1px solid var(--border)}
+.a-copy svg{stroke:var(--ink2);fill:none;stroke-width:2}
+.a-copy:hover{border-color:var(--accent)}
+.pdf-ok{display:none;align-items:center;gap:6px;font-size:12px;color:var(--green);padding:7px 10px;background:var(--green-bg);border:1px solid var(--green);border-radius:8px;margin-top:8px;font-weight:600}
+.pdf-ok svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5}
+/* SOLUCIONES */
+.rec-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.rec-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.rec-num{width:24px;height:24px;min-width:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.rec-title-wrap{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rec-title{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.rec-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.rec-steps{list-style:decimal;padding-left:20px;font-size:12px;color:var(--ink2);line-height:1.7}
+.rec-steps li{padding:1px 0}
+/* Pasos específicos de tecnología */
+.rec-steps li.step-generic{color:var(--ink3)}
+.pri-group{margin-bottom:10px}
+.pri-label{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:6px;}
+.pri-item{font-size:12px;color:var(--ink2);padding:5px 0 5px 12px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px;}
+.pri-item::before{content:"›";color:var(--ink3);font-weight:700;flex-shrink:0}
+.lang-info-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.lang-info-row strong{color:var(--accent);font-weight:700}
+.lang-info-desc{font-size:12px;color:var(--ink3);line-height:1.5;margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+/* Insignia de tecnología en soluciones */
+.tech-context{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--ink3);}
+.tech-context strong{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3,6 7,18 12,10 17,18 21,6"/></svg>
+    </div>
+    <div>
+      <div class="logo-name">WebAnalyzer Pro</div>
+      <div class="logo-sub" id="logo-sub">by Conexión Digital MM</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-ctrl btn-lang" id="btn-lang">EN</button>
+    <button class="btn-ctrl" id="btn-dark">
+      <svg id="dark_icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span id="dark_label">Oscuro</span>
+    </button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <button class="tab on"  data-tab="resumen"    id="tab-resumen">Resumen</button>
+  <button class="tab"     data-tab="tech"        id="tab-tech">Tecnologias</button>
+  <button class="tab"     data-tab="seo"         id="tab-seo">SEO</button>
+  <button class="tab"     data-tab="schema"      id="tab-schema">Schema</button>
+  <button class="tab"     data-tab="contenido"   id="tab-contenido">Contenido</button>
+  <button class="tab"     data-tab="links"       id="tab-links">Links</button>
+  <button class="tab tab-sol" data-tab="soluciones" id="tab-soluciones">
+    Soluciones<span class="tab-dot"></span>
+  </button>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-txt" id="loading_txt">Analizando pagina...</div>
+  </div>
+  <div class="err-box" id="err_box"></div>
+  <div id="main" style="display:none">
+    <!-- Score ring -->
+    <div class="score-row">
+      <svg width="58" height="58" viewBox="0 0 64 64" style="flex-shrink:0">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#2563EB" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ring"
+          style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .9s ease"/>
+      </svg>
+      <div>
+        <div class="s-lbl" id="s-lbl">Puntuacion SEO</div>
+        <div class="s-num" id="snum">—</div>
+        <div class="s-desc" id="sdesc"></div>
+      </div>
+      <div class="s-url" id="surl"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <!-- CTA -->
+    <button class="site-cta" id="btn-site-audit">
+      <div class="site-cta-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="6" cy="7" r="1.5" fill="#fff" stroke="none"/><circle cx="6" cy="12" r="1.5" fill="#fff" stroke="none"/><circle cx="6" cy="17" r="1.5" fill="#fff" stroke="none"/></svg>
+      </div>
+      <div class="site-cta-text">
+        <div class="site-cta-title" id="cta-title">Auditar todo el sitio</div>
+        <div class="site-cta-sub" id="cta-sub">Valida meta tags, H1, schema y SEO en todas las paginas</div>
+      </div>
+      <div class="site-cta-arrow">→</div>
+    </button>
+
+    <!-- RESUMEN -->
+    <div class="panel on" id="p-resumen">
+      <div class="legend" id="leg-resumen"></div>
+      <div class="sec" id="sec-alertas">
+        <!-- icono alerta -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Alertas principales
+      </div>
+      <div id="alerts"></div>
+      <div class="acts">
+        <button class="abtn a-pdf" id="btn-pdf">
+          <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9l-5-5H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v5h5"/></svg>
+          <span id="btn-pdf-txt">Generar PDF</span>
+        </button>
+        <button class="abtn a-copy" id="btn-copy">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span id="btn-copy-txt">Copiar resumen</span>
+        </button>
+      </div>
+      <div class="pdf-ok" id="pdf_ok">
+        <svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span id="pdf-ok-txt">Reporte abierto</span>
+      </div>
+    </div>
+
+    <!-- TECNOLOGIAS -->
+    <div class="panel" id="p-tech">
+      <div class="legend" id="leg-tech"></div>
+      <div id="tech"></div>
+    </div>
+
+    <!-- SEO -->
+    <div class="panel" id="p-seo">
+      <div class="legend" id="leg-seo"></div>
+      <div class="sec" id="sec-meta-basic">Meta basicos</div>
+      <div id="seo-basic"></div>
+      <div class="sec" id="sec-og">Open Graph</div>
+      <div id="seo-og"></div>
+      <div class="sec" id="sec-tw">Twitter Card</div>
+      <div id="seo-tw"></div>
+    </div>
+
+    <!-- SCHEMA -->
+    <div class="panel" id="p-schema">
+      <div class="legend" id="leg-schema"></div>
+      <div class="sec" id="sec-schema-tipos">Tipos detectados</div>
+      <div class="sc-types" id="sc-types"></div>
+      <div class="sec" id="sec-schema-code">Codigo JSON-LD</div>
+      <pre class="sc-pre" id="sc-code"></pre>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="panel" id="p-contenido">
+      <div class="legend" id="leg-contenido"></div>
+      <div class="sec" id="sec-cont-page">Contenido</div>
+      <div class="cg" id="cont-grid"></div>
+      <div class="sec" id="sec-cont-img">Imagenes y Seguridad</div>
+      <div id="cont-checks"></div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="panel" id="p-links">
+      <div class="legend" id="leg-links"></div>
+      <div class="ls" id="ls"></div>
+      <div class="sec" id="sec-links-list">Lista de links</div>
+      <div id="ll"></div>
+    </div>
+
+    <!-- SOLUCIONES -->
+    <div class="panel" id="p-soluciones">
+      <div class="legend" id="leg-sol"></div>
+      <!-- Contexto tecnológico detectado -->
+      <div class="tech-context" id="tech-context" style="display:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span id="tech-context-txt"></span>
+      </div>
+
+      <!-- 1. Recomendaciones -->
+      <div class="sec" id="sec-rec">
+        <!-- flame icon SVG -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 5-5 10a5 5 0 0010 0c0-5-5-10-5-10z"/><path d="M12 12c0 0-2 2-2 4a2 2 0 004 0c0-2-2-4-2-4z" fill="var(--red)" stroke="none"/></svg>
+        Recomendaciones
+      </div>
+      <div id="rec-list"></div>
+
+      <!-- 2. Prioridad -->
+      <div class="sec" id="sec-pri" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c0 0-5 5-5 10a5 5 0 0010 0c0-5-5-10-5-10z"/><path d="M12 12c0 0-2 2-2 4a2 2 0 004 0c0-2-2-4-2-4z" fill="var(--red)" stroke="none"/></svg>
+        Prioridad de errores
+      </div>
+      <div id="pri-list"></div>
+
+      <!-- 3. Idioma -->
+      <div class="sec" id="sec-lang-info" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+        Idioma automatico
+      </div>
+      <div id="lang-info"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
