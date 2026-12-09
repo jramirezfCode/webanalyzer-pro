@@ -1036,18 +1036,39 @@ function copySummary(): void {
     .flat()
     .map((x) => x.name + (x.version ? ` v${x.version}` : ""));
   const lines = [
-    `WebAnalyzer Pro v4.0 — ${d.pageUrl}`,
-    `${tr.s_lbl}: ${d.score}/100 (${platformLabel(d.platform, currentLang)})`,
-    `Title: ${d.title || tr.not_found} (${d.title.length})`,
-    `Description: ${d.desc || tr.not_found} (${d.desc.length})`,
-    `H1: ${d.h1s[0] || tr.not_found}`,
-    `Canonical: ${d.canonical || tr.not_found}`,
-    `Schema: ${d.schemaTypes.join(", ") || tr.not_found}`,
-    `${tr.tab_tech}: ${techs.join(", ") || tr.not_found}`,
-    "",
-    `${tr.sec_alertas}:`,
-    ...d.alerts.map((a) => `[${a.t.toUpperCase()}] ${a.m}`),
+    `# WebAnalyzer Pro v4.0 — ${d.pageUrl}`,
+    `- **${tr.s_lbl}**: ${d.score}/100 (${platformLabel(d.platform, currentLang)})`,
+    `- **Title** (${d.title.length}): ${d.title || tr.not_found}`,
+    `- **Meta Description** (${d.desc.length}): ${d.desc || tr.not_found}`,
+    `- **H1** (${d.h1s[0]?.length || 0}): ${d.h1s[0] || tr.not_found}`,
+    `- **Canonical**: ${d.canonical || tr.not_found}`,
+    `- **Schema**: ${d.schemaTypes.join(", ") || tr.not_found}`,
+    `- **${tr.tab_tech}**: ${techs.join(", ") || tr.not_found}`,
   ];
+  if (d.hosting) {
+    lines.push(
+      `- **Hosting**: ${d.hosting.hostingProvider || "—"} (${[d.hosting.ip, d.hosting.asn, d.hosting.location].filter(Boolean).join(" · ") || "—"})`,
+      `- **Registrar**: ${d.hosting.registrar || "—"}${d.hosting.expiresDate ? ` (Exp: ${d.hosting.expiresDate})` : ""}`
+    );
+  }
+  if (d.securityHeaders) {
+    lines.push(
+      `- **HTTP Security**: ${d.securityHeaders.grade} (${d.securityHeaders.score}/100) — ${Object.keys(d.securityHeaders.headers).join(", ") || "none"}`
+    );
+  }
+  if (geoData) {
+    lines.push(
+      `- **GEO / AI Readiness**: ${geoData.geoScore}/100 | robots.txt: ${geoData.robotsTxt.exists ? "OK" : "NO"} | sitemap.xml: ${geoData.sitemapXml.exists ? "OK" : "NO"} | llms.txt: ${geoData.llmsTxt.exists ? "OK" : "NO"}`
+    );
+  }
+  if (d.a11y) {
+    lines.push(`- **Accessibility (a11y)**: ${d.a11y.score}/100`);
+  }
+  lines.push(
+    "",
+    `## ${tr.sec_alertas}`,
+    ...d.alerts.map((a) => `- **[${a.t.toUpperCase()}]** ${a.m}`)
+  );
 
   navigator.clipboard.writeText(lines.join("\n")).then(() => {
     const txt = $("btn-copy-txt");
@@ -1059,6 +1080,29 @@ function copySummary(): void {
       }, 1800);
     }
   });
+}
+
+function downloadPageJson(): void {
+  if (!scoredData) return;
+  let host = "page";
+  try {
+    host = new URL(scoredData.pageUrl).hostname;
+  } catch {
+    // ignore
+  }
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    tool: "WebAnalyzer Pro v4.0",
+    ...scoredData,
+    geo: geoData,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `webanalyzer-page-${host}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function updateBatchDownloadLabel(): void {
@@ -1081,6 +1125,7 @@ function initIcons(): void {
   set("cta-arrow", icons.arrowRight(15));
   set("btn-pdf-ico", icons.download(14));
   set("btn-copy-ico", icons.copy(14));
+  set("btn-json-ico", icons.code(14));
   set("pdf-ok-ico", icons.check(14));
   set("tech-ctx-ico", icons.cpu(14));
   set("ico-cap-vis", icons.camera(14));
@@ -1198,6 +1243,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("btn-copy")?.addEventListener("click", copySummary);
+  $("btn-json")?.addEventListener("click", downloadPageJson);
 
   $("btn-copy-css")?.addEventListener("click", () => {
     const colors = scoredData?.design?.colors || [];

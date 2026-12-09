@@ -465,6 +465,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     sendResponse(payload ? { success: true, payload } : { success: false });
     return true;
   }
+  if (msg?.action === "getRawHeaders" && typeof msg.url === "string") {
+    fetchResponseHeaders(-1, msg.url).then((headers) => {
+      sendResponse({ success: true, headers });
+    });
+    return true;
+  }
   return false;
 });
 

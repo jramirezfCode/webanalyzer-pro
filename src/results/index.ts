@@ -3,11 +3,17 @@ import { lookupHostingAndDomain } from "../shared/hosting";
 import { I18N, getSavedLang, getSavedTheme, saveLang, saveTheme } from "../shared/i18n";
 import { downloadSiteAuditPdf } from "../shared/pdf-generator";
 import { H1_MAX_LEN, H1_MIN_LEN, calculateSeoScore, collectSchemaTypes, isIndexable } from "../shared/scoring";
+import {
+  evaluateSecurityHeadersFromMap,
+  inspectTechFilesAndGeo,
+  type TechFilesAndGeoResult,
+} from "../shared/security-geo";
 import { detectTechnologies, flattenTechnologies } from "../shared/tech-detector";
 import type {
   DuplicateGroup,
   HostingInfo,
   Lang,
+  SecurityHeadersData,
   SiteAggregate,
   SiteIssue,
   SitePageResult,
@@ -26,6 +32,8 @@ const state = {
   results: [] as SitePageResult[],
   homepageTech: null as TechCategories | null,
   hosting: null as HostingInfo | null,
+  securityHeaders: null as SecurityHeadersData | null,
+  geo: null as TechFilesAndGeoResult | null,
   totalUrls: 0,
   recentFeed: [] as SitePageResult[],
   currentFilter: "all" as "all" | "issues" | "errors",
@@ -93,6 +101,8 @@ function applyLang(): void {
   set("btn-cancel", tr.sa_cancel);
   set("res-title", tr.sa_results_title);
   set("btn-new-audit", tr.sa_new_audit);
+  set("txt-md", currentLang === "en" ? "Copy Markdown" : "Copiar Markdown");
+  set("txt-json", "JSON");
   set("txt-csv", tr.sa_export_csv);
   set("txt-pdf", tr.sa_export_pdf);
   set("hdr-issues", tr.sa_issues_hdr);
@@ -166,21 +176,59 @@ function stripOrigin(url: string): string {
   }
 }
 
-// ── Homepage Tech Detection (shared multi-layer detector + HTTP headers) ──
-async function analyzeHomepageTech(url: string): Promise<TechCategories | null> {
-  const res = await timedFetch(url);
-  if (!res || !res.ok) return null;
-  const headers: Record<string, string> = {};
-  res.headers.forEach((v, k) => {
-    headers[k.toLowerCase()] = v;
+async function getRawHeadersViaBg(url: string): Promise<Record<string, string>> {
+  return new Promise((resolve) => {
+    try {
+      chrome.runtime.sendMessage({ action: "getRawHeaders", url }, (res) => {
+        if (chrome.runtime.lastError || !res?.success || !res.headers) resolve({});
+        else resolve(res.headers as Record<string, string>);
+      });
+    } catch {
+      resolve({});
+    }
   });
+}
+
+// ── Homepage Tech, Security & Schema Signals ────────────────────
+async function analyzeHomepageMeta(url: string): Promise<{
+  tech: TechCategories | null;
+  securityHeaders: SecurityHeadersData;
+  schemaTypes: string[];
+  wordCount: number;
+}> {
+  const [res, rawBgHeaders] = await Promise.all([timedFetch(url), getRawHeadersViaBg(url)]);
+  const headers: Record<string, string> = {};
+  if (res) {
+    res.headers.forEach((v, k) => {
+      headers[k.toLowerCase()] = v;
+    });
+  }
+  const mergedHeaders = { ...headers, ...rawBgHeaders };
+  const securityHeaders = evaluateSecurityHeadersFromMap(mergedHeaders, url.startsWith("https://"));
+
+  if (!res || !res.ok) {
+    return { tech: null, securityHeaders, schemaTypes: [], wordCount: 0 };
+  }
   const html = await res.text();
   let doc: Document;
   try {
     doc = new DOMParser().parseFromString(html, "text/html");
   } catch {
-    return null;
+    return { tech: null, securityHeaders, schemaTypes: [], wordCount: 0 };
   }
+  const schemaSet = new Set<string>();
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
+    try {
+      collectSchemaTypes(JSON.parse(s.textContent || ""), schemaSet);
+    } catch {
+      // ignore
+    }
+  });
+  const wordCount = (doc.body?.textContent || "")
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length > 2).length;
+
   const stylesheets = [...doc.querySelectorAll('link[rel="stylesheet"]')]
     .map((l) => l.getAttribute("href") || "")
     .filter(Boolean);
@@ -208,7 +256,7 @@ async function analyzeHomepageTech(url: string): Promise<TechCategories | null> 
     .join("\n");
   const headHtml = (doc.head?.innerHTML || "").toLowerCase();
 
-  return detectTechnologies({
+  const tech = detectTechnologies({
     pageUrl: url,
     stylesheets,
     scripts,
@@ -231,6 +279,7 @@ async function analyzeHomepageTech(url: string): Promise<TechCategories | null> 
       shopifyMeta: Boolean(doc.querySelector('meta[name="shopify-checkout-api-token"]')),
       wooBodyClass: doc.body?.classList.contains("woocommerce") || false,
       elementorDom: Boolean(doc.querySelector(".elementor")),
+      wpRestApi: Boolean(doc.querySelector('link[rel="https://api.w.org/"]')),
       yoastComment: headHtml.includes("yoast seo"),
       rankMathComment: headHtml.includes("rank math"),
       styledComponents: Boolean(doc.querySelector("style[data-styled]")),
@@ -244,8 +293,10 @@ async function analyzeHomepageTech(url: string): Promise<TechCategories | null> 
     wpPluginPaths,
     inlineScriptHints,
     globals: {},
-    headers,
+    headers: mergedHeaders,
   });
+
+  return { tech, securityHeaders, schemaTypes: [...schemaSet], wordCount };
 }
 
 // ── Sitemap & Link Crawl ────────────────────────────────────────
@@ -568,12 +619,14 @@ async function startAudit(): Promise<void> {
   const feed = $("prog-feed");
   if (feed) feed.innerHTML = "";
 
-  const [hpTech, hostingInfo] = await Promise.all([
-    analyzeHomepageTech(state.startUrl),
+  const [hpMeta, hostingInfo] = await Promise.all([
+    analyzeHomepageMeta(state.startUrl),
     lookupHostingAndDomain(state.hostname),
   ]);
-  state.homepageTech = hpTech;
+  state.homepageTech = hpMeta.tech;
+  state.securityHeaders = hpMeta.securityHeaders;
   state.hosting = hostingInfo;
+  state.geo = await inspectTechFilesAndGeo(state.origin, hpMeta.schemaTypes, hpMeta.wordCount);
   if (state.cancelled) return;
 
   let urls: string[] = [];
@@ -761,6 +814,54 @@ function renderAllResults(): void {
     } else {
       hostCard.style.display = "none";
     }
+  }
+
+  // Security HTTP & GEO / AI Readiness card
+  const secGeoCard = $("sec-geo-card");
+  const secGeoGrid = $("sec-geo-grid");
+  const hdrSecGeo = $("hdr-sec-geo");
+  if (secGeoCard && secGeoGrid && (state.securityHeaders || state.geo)) {
+    const isEn = currentLang === "en";
+    if (hdrSecGeo) {
+      hdrSecGeo.textContent = isEn
+        ? "HTTP Security & AI Readiness (GEO)"
+        : "Seguridad HTTP & Preparación IA (GEO)";
+    }
+    secGeoCard.style.display = "block";
+    const sh = state.securityHeaders;
+    const g = state.geo;
+    const gradeCol = !sh
+      ? "var(--ink)"
+      : sh.grade.startsWith("A")
+        ? "var(--ok-solid)"
+        : sh.grade === "B" || sh.grade === "C"
+          ? "var(--warn-solid)"
+          : "var(--err-solid)";
+    const geoCol = !g
+      ? "var(--ink)"
+      : g.geoScore >= 75
+        ? "var(--ok-solid)"
+        : g.geoScore >= 50
+          ? "var(--warn-solid)"
+          : "var(--err-solid)";
+    const hdrCount = sh ? Object.keys(sh.headers).length : 0;
+    const allowedBots = g ? g.aiBots.filter((b) => b.allowed).length : 0;
+    const totalBots = g ? g.aiBots.length : 0;
+    const filesSummary = g
+      ? [
+          `robots.txt: ${g.robotsTxt.exists ? "OK" : "—"}`,
+          `sitemap: ${g.sitemapXml.exists ? "OK" : "—"}`,
+          `llms.txt: ${g.llmsTxt.exists ? "OK" : "—"}`,
+        ].join(" · ")
+      : "—";
+
+    secGeoGrid.innerHTML =
+      `<div class="sum-card"><div class="sum-lbl">${isEn ? "HTTP Security" : "Seguridad HTTP"}</div><div class="sum-num num" style="color:${gradeCol};margin-top:2px">${esc(sh?.grade || "—")}</div><div class="sum-desc">${sh ? `${sh.score}/100 · ${hdrCount}/6 ${isEn ? "headers" : "cabeceras"}` : "—"}</div></div>` +
+      `<div class="sum-card"><div class="sum-lbl">${isEn ? "GEO / AI Score" : "Preparación IA (GEO)"}</div><div class="sum-num num" style="color:${geoCol};margin-top:2px">${g ? g.geoScore : "—"}</div><div class="sum-desc">${isEn ? "Out of 100" : "Sobre 100"}</div></div>` +
+      `<div class="sum-card"><div class="sum-lbl">${isEn ? "AI Crawlers" : "Bots de IA"}</div><div class="sum-num num" style="margin-top:2px">${allowedBots}/${totalBots}</div><div class="sum-desc">${isEn ? "Allowed in robots.txt" : "Permitidos en robots.txt"}</div></div>` +
+      `<div class="sum-card"><div class="sum-lbl">${isEn ? "Technical Files" : "Archivos Técnicos"}</div><div style="font-size:12px;font-weight:700;font-family:var(--font-mono);margin-top:6px;line-height:1.5">${esc(filesSummary)}</div></div>`;
+  } else if (secGeoCard) {
+    secGeoCard.style.display = "none";
   }
 
   // Issues
@@ -959,9 +1060,115 @@ function exportCSV(): void {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function buildSiteAuditMarkdown(): string {
+  const agg = state.aggregate;
+  if (!agg) return "";
+  const isEn = currentLang === "en";
+  const tr = t();
+  const techs = state.homepageTech ? flattenTechnologies(state.homepageTech).map((x) => x.name + (x.version ? ` v${x.version}` : "")) : [];
+  const lines: string[] = [
+    `# WebAnalyzer Pro — Site Audit: ${state.hostname}`,
+    `- **URL**: ${state.startUrl}`,
+    `- **${isEn ? "Pages audited" : "Páginas auditadas"}**: ${agg.total} (${agg.success} OK, ${agg.failed} ${isEn ? "errors" : "errores"})`,
+    `- **${isEn ? "Average SEO Score" : "Score SEO promedio"}**: ${agg.avgScore}/100`,
+  ];
+  if (state.securityHeaders) {
+    lines.push(
+      `- **${isEn ? "HTTP Security" : "Seguridad HTTP"}**: ${state.securityHeaders.grade} (${state.securityHeaders.score}/100) — ${Object.keys(state.securityHeaders.headers).join(", ") || "none"}`
+    );
+  }
+  if (state.geo) {
+    const bots = state.geo.aiBots.map((b) => `${b.bot}: ${b.allowed ? "OK" : "BLOCKED"}`).join(", ");
+    lines.push(
+      `- **GEO / AI Readiness**: ${state.geo.geoScore}/100 | robots.txt: ${state.geo.robotsTxt.exists ? "OK" : "NO"} | sitemap.xml: ${state.geo.sitemapXml.exists ? "OK" : "NO"} | llms.txt: ${state.geo.llmsTxt.exists ? "OK" : "NO"}`
+    );
+    lines.push(`- **AI Bots**: ${bots}`);
+  }
+  if (state.hosting) {
+    lines.push(
+      `- **Hosting**: ${state.hosting.hostingProvider || "—"} (${[state.hosting.ip, state.hosting.asn, state.hosting.location].filter(Boolean).join(" · ") || "—"})`
+    );
+    lines.push(
+      `- **Registrar**: ${state.hosting.registrar || "—"}${state.hosting.expiresDate ? ` (Exp: ${state.hosting.expiresDate})` : ""}`
+    );
+  }
+  if (techs.length) {
+    lines.push(`- **Tech Stack**: ${techs.join(", ")}`);
+  }
+
+  lines.push("", `## ${tr.sa_issues_hdr}`);
+  if (agg.issues.length === 0) {
+    lines.push(isEn ? "- No issues detected." : "- Sin problemas detectados.");
+  } else {
+    for (const iss of agg.issues) {
+      lines.push(`- **[${iss.sev.toUpperCase()}]** ${tr.sa_issues_labels[iss.key] || iss.key}: ${iss.pageCount || iss.count}`);
+    }
+  }
+
+  if (agg.duplicates.length > 0) {
+    lines.push("", `## ${tr.sa_dups_hdr}`);
+    for (const dup of agg.duplicates.slice(0, 20)) {
+      lines.push(`- **${dup.type}** (${dup.urls.length}x): "${dup.text}" → ${dup.urls.slice(0, 5).join(", ")}`);
+    }
+  }
+
+  lines.push("", `## ${isEn ? "Pages Summary (lowest scores first)" : "Resumen de páginas (menor score primero)"}`);
+  lines.push("| URL | HTTP | Score | Title (len) | Desc (len) | H1 | Schema | No Alt |");
+  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
+  const sorted = [...state.results].sort((a, b) => a.score - b.score).slice(0, 50);
+  for (const r of sorted) {
+    lines.push(
+      `| ${stripOrigin(r.url)} | ${r.status || "ERR"} | ${r.score} | ${r.titleLen} | ${r.descLen} | ${r.h1Count} | ${r.schemaCount} | ${r.imgSinAlt} |`
+    );
+  }
+  return lines.join("\n");
+}
+
+function copyMarkdown(): void {
+  const md = buildSiteAuditMarkdown();
+  if (!md) return;
+  navigator.clipboard.writeText(md).then(() => {
+    const txt = $("txt-md");
+    if (txt) {
+      const orig = txt.textContent;
+      txt.textContent = t().copied;
+      setTimeout(() => {
+        txt.textContent = orig;
+      }, 1800);
+    }
+  });
+}
+
+function exportJSON(): void {
+  if (!state.aggregate) return;
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    tool: "WebAnalyzer Pro v4.0",
+    hostname: state.hostname,
+    startUrl: state.startUrl,
+    summary: state.aggregate,
+    hosting: state.hosting,
+    securityHeaders: state.securityHeaders,
+    geo: state.geo,
+    technologies: state.homepageTech,
+    pages: state.results,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `webanalyzer-audit-${state.hostname}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  const icoMd = $("ico-md");
+  const icoJson = $("ico-json");
   const icoCsv = $("ico-csv");
   const icoPdf = $("ico-pdf");
+  if (icoMd) icoMd.innerHTML = icons.copy(14);
+  if (icoJson) icoJson.innerHTML = icons.code(14);
   if (icoCsv) icoCsv.innerHTML = icons.fileText(14);
   if (icoPdf) icoPdf.innerHTML = icons.download(14);
 
@@ -1015,6 +1222,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  $("btn-md")?.addEventListener("click", copyMarkdown);
+  $("btn-json")?.addEventListener("click", exportJSON);
   $("btn-csv")?.addEventListener("click", exportCSV);
   $("btn-pdf")?.addEventListener("click", () => {
     if (!state.aggregate) return;
@@ -1024,7 +1233,9 @@ document.addEventListener("DOMContentLoaded", () => {
       state.results,
       state.homepageTech,
       state.hosting,
-      currentLang
+      currentLang,
+      state.securityHeaders,
+      state.geo
     );
   });
 

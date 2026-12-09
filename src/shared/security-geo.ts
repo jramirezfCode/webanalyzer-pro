@@ -1,7 +1,44 @@
+import type { SecurityHeadersData } from "./types";
+
 export interface TechFileCheck {
   exists: boolean;
   status: number;
   url: string;
+}
+
+export function evaluateSecurityHeadersFromMap(
+  headers: Record<string, string>,
+  isHttps: boolean,
+  mixedContentCount = 0
+): SecurityHeadersData {
+  const secKeys = [
+    "strict-transport-security",
+    "content-security-policy",
+    "x-frame-options",
+    "x-content-type-options",
+    "referrer-policy",
+    "permissions-policy",
+    "cross-origin-opener-policy",
+  ];
+  const secHeaders: Record<string, string> = {};
+  for (const k of secKeys) {
+    if (headers[k]) secHeaders[k] = headers[k];
+  }
+
+  let score = 0;
+  if (isHttps) score += 20;
+  if (secHeaders["strict-transport-security"]) score += 20;
+  if (secHeaders["content-security-policy"]) score += 20;
+  if (secHeaders["x-frame-options"] || secHeaders["content-security-policy"]?.includes("frame-ancestors")) score += 12;
+  if (secHeaders["x-content-type-options"]) score += 10;
+  if (secHeaders["referrer-policy"]) score += 10;
+  if (secHeaders["permissions-policy"]) score += 8;
+  if (mixedContentCount > 0) score = Math.max(0, score - 15);
+
+  const grade: SecurityHeadersData["grade"] =
+    score >= 92 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : score >= 35 ? "D" : "F";
+
+  return { headers: secHeaders, mixedContentCount, grade, score };
 }
 
 export interface AiBotRule {

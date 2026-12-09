@@ -4,10 +4,12 @@ import type {
   HostingInfo,
   Lang,
   ScoredPageData,
+  SecurityHeadersData,
   SiteAggregate,
   SitePageResult,
   TechCategories,
 } from "./types";
+import type { TechFilesAndGeoResult } from "./security-geo";
 import { I18N, TECH_SECTIONS, getTechDesc } from "./i18n";
 import { PRI_ORDER, REC_PRIORITY, platformLabel } from "./scoring";
 import { getSolutionSteps } from "./solutions";
@@ -432,13 +434,99 @@ export function downloadPageReportPdf(data: ScoredPageData, lang: Lang): void {
  * Structured Executive Page 1 (Gauge + KPIs + Hosting & Domain + Impact Bars + Tech Pills),
  * smart pagination (no orphan pages), and crisp multi-page URL detail table.
  */
+function drawSecurityGeoBox(
+  doc: jsPDF,
+  securityHeaders: SecurityHeadersData | null | undefined,
+  geo: TechFilesAndGeoResult | null | undefined,
+  y: number,
+  lang: Lang
+): number {
+  if (!securityHeaders && !geo) return y;
+  const pageW = doc.internal.pageSize.getWidth();
+  const boxW = pageW - 28;
+  const isEn = lang === "en";
+
+  doc.setFillColor(...C.surface);
+  doc.setDrawColor(...C.border);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(14, y, boxW, 22, 2.5, 2.5, "FD");
+
+  const hdrCount = securityHeaders ? Object.keys(securityHeaders.headers).length : 0;
+  const allowedBots = geo ? geo.aiBots.filter((b) => b.allowed).length : 0;
+  const totalBots = geo ? geo.aiBots.length : 0;
+
+  const cols = [
+    {
+      lbl: isEn ? "HTTP SECURITY" : "SEGURIDAD HTTP",
+      val: securityHeaders ? `${securityHeaders.grade} (${securityHeaders.score}/100)` : "—",
+      sub: securityHeaders ? `${hdrCount}/6 ${isEn ? "headers active" : "cabeceras activas"}` : "—",
+    },
+    {
+      lbl: isEn ? "GEO / AI READINESS" : "PREPARACIÓN IA (GEO)",
+      val: geo ? `${geo.geoScore} / 100` : "—",
+      sub: geo ? `${allowedBots}/${totalBots} ${isEn ? "AI bots allowed" : "bots IA permitidos"}` : "—",
+    },
+    {
+      lbl: "ROBOTS / SITEMAP",
+      val: geo
+        ? `robots: ${geo.robotsTxt.exists ? "OK" : "NO"} · sitemap: ${geo.sitemapXml.exists ? "OK" : "NO"}`
+        : "—",
+      sub: geo ? `llms.txt: ${geo.llmsTxt.exists ? "OK" : "NO"} · ads.txt: ${geo.adsTxt.exists ? "OK" : "NO"}` : "—",
+    },
+    {
+      lbl: isEn ? "AI CRAWLERS" : "BOTS DE IA",
+      val: geo
+        ? geo.aiBots
+            .slice(0, 3)
+            .map((b) => `${b.bot.replace("Bot", "")}:${b.allowed ? "OK" : "X"}`)
+            .join(" ")
+        : "—",
+      sub: geo
+        ? geo.aiBots
+            .slice(3, 6)
+            .map((b) => `${b.bot.replace("Bot", "")}:${b.allowed ? "OK" : "X"}`)
+            .join(" ")
+        : "—",
+    },
+  ];
+
+  const colW = boxW / 4;
+  cols.forEach((col, i) => {
+    const x = 18 + i * colW;
+    if (i > 0) {
+      doc.setDrawColor(...C.border);
+      doc.line(14 + i * colW, y + 4, 14 + i * colW, y + 18);
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.5);
+    doc.setTextColor(...C.muted);
+    doc.text(col.lbl, x, y + 6.5);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...C.ink);
+    const valClip = col.val.length > 30 ? col.val.slice(0, 28) + "…" : col.val;
+    doc.text(valClip, x, y + 12.2);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(...C.ink2);
+    const subClip = col.sub.length > 34 ? col.sub.slice(0, 32) + "…" : col.sub;
+    doc.text(subClip, x, y + 17.5);
+  });
+
+  return y + 28;
+}
+
 export function downloadSiteAuditPdf(
   hostname: string,
   agg: SiteAggregate,
   results: SitePageResult[],
   techs: TechCategories | null,
   hosting: HostingInfo | null,
-  lang: Lang
+  lang: Lang,
+  securityHeaders?: SecurityHeadersData | null,
+  geo?: TechFilesAndGeoResult | null
 ): void {
   const tr = I18N[lang];
   const isEn = lang === "en";
@@ -538,6 +626,16 @@ export function downloadSiteAuditPdf(
   if (hosting) {
     y = drawSectionTitle(doc, isEn ? "Hosting & Domain Infrastructure" : "Infraestructura: Hosting y Dominio", y);
     y = drawHostingBox(doc, hosting, y, lang);
+  }
+
+  // HTTP Security & GEO / AI Readiness
+  if (securityHeaders || geo) {
+    y = drawSectionTitle(
+      doc,
+      isEn ? "HTTP Security & AI Readiness (GEO)" : "Seguridad HTTP & Preparación IA (GEO)",
+      y
+    );
+    y = drawSecurityGeoBox(doc, securityHeaders, geo, y, lang);
   }
 
   // Issues Breakdown with Visual Impact Bars (fits cleanly on Page 1)
