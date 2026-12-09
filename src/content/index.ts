@@ -126,9 +126,15 @@ function extractPageData(
     return src.includes(".webp") || src.includes(".avif") || src.includes("fm=webp");
   }).length;
   const imgLazy = imgs.filter((i) => i.getAttribute("loading") === "lazy").length;
-  const missingDimensions = imgs.filter(
+  const missingDimImgs = imgs.filter(
     (i) => !i.getAttribute("width") || !i.getAttribute("height")
-  ).length;
+  );
+  const missingDimensions = missingDimImgs.length;
+  const missingDimensionsList = missingDimImgs.slice(0, 12).map((i) => ({
+    src: (i.currentSrc || i.getAttribute("src") || i.getAttribute("data-src") || "").substring(0, 120),
+    width: i.naturalWidth || i.width || 0,
+    height: i.naturalHeight || i.height || 0,
+  }));
 
   // ── CONTENT ──────────────────────────────────────────
   const bodyText = document.body?.innerText || "";
@@ -413,6 +419,7 @@ function extractPageData(
       webp: imgWebp,
       lazy: imgLazy,
       missingDimensions,
+      missingDimensionsList,
     },
     wordCount,
     links,

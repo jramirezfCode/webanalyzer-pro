@@ -542,6 +542,26 @@ function render(d: ScoredPageData): void {
       }
       html += `</div>`;
     }
+    if (d.images.missingDimensions > 0 && d.images.missingDimensionsList && d.images.missingDimensionsList.length > 0) {
+      const isEn = currentLang === "en";
+      const clsTitle = isEn
+        ? "Images missing HTML width/height (CLS) — add explicit attributes:"
+        : "Imágenes sin width/height HTML (CLS) — agrega los atributos:";
+      html += `<div class="sub-box"><div class="sub-box-title">${esc(clsTitle)}</div>`;
+      html += d.images.missingDimensionsList
+        .map((img) => {
+          const hint =
+            img.width > 0 && img.height > 0
+              ? `<span class="badge b-neutral" style="font-family:var(--font-mono);font-size:10px">width="${img.width}" height="${img.height}"</span>`
+              : "";
+          return `<div class="sub-row" style="align-items:center;justify-content:space-between;gap:8px"><span style="font-family:var(--font-mono);font-size:10.5px;word-break:break-all;flex:1">${esc(img.src || "(no src)")}</span>${hint}</div>`;
+        })
+        .join("");
+      if (d.images.missingDimensions > d.images.missingDimensionsList.length) {
+        html += `<div class="sub-row" style="color:var(--ink-3)">… ${esc(tr.and_more.replace("{n}", String(d.images.missingDimensions - d.images.missingDimensionsList.length)))}</div>`;
+      }
+      html += `</div>`;
+    }
     contChecks.innerHTML = html;
   }
 
@@ -788,9 +808,14 @@ function renderLinksList(d: ScoredPageData): void {
       const chk = l.fullUrl ? linkCheckResults.get(l.fullUrl) : undefined;
       let statusBadge = "";
       if (chk) {
-        const cls = chk.ok ? "b-ok" : "b-err";
-        const lbl = chk.status > 0 ? String(chk.status) : "ERR";
-        statusBadge = `<span class="badge ${cls}">${lbl}</span>`;
+        if (chk.protected) {
+          const tip = currentLang === "en" ? "Site blocks automated link checks (link usually works in browser)" : "El sitio bloquea verificadores automáticos (suele funcionar normal)";
+          statusBadge = `<span class="badge b-warn" title="${esc(tip)}">${chk.status} · Anti-bot</span>`;
+        } else {
+          const cls = chk.ok ? "b-ok" : "b-err";
+          const lbl = chk.status > 0 ? String(chk.status) : "ERR";
+          statusBadge = `<span class="badge ${cls}">${lbl}</span>`;
+        }
       }
       const relLow = (l.rel || "").toLowerCase();
       const relBadge = relLow.includes("sponsored")
@@ -1228,16 +1253,23 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     linkCheckResults = results;
-    const okCount = [...results.values()].filter((r) => r.ok).length;
-    const brokenCount = results.size - okCount;
+    const allVals = [...results.values()];
+    const brokenCount = allVals.filter((r) => !r.ok).length;
+    const protectedCount = allVals.filter((r) => r.protected).length;
+    const okCount = allVals.length - brokenCount - protectedCount;
     if (btn) {
       btn.disabled = false;
       btn.textContent = t().btn_check_links;
     }
     if (statusEl) {
-      statusEl.textContent = t().links_check_done
+      const baseTxt = t().links_check_done
         .replace("{ok}", String(okCount))
         .replace("{broken}", String(brokenCount));
+      const protTxt =
+        protectedCount > 0
+          ? ` · ${protectedCount} ${currentLang === "en" ? "anti-bot" : "anti-bot"}`
+          : "";
+      statusEl.textContent = baseTxt + protTxt;
     }
     if (fltBtn) {
       fltBtn.style.display = brokenCount > 0 ? "inline-flex" : "none";

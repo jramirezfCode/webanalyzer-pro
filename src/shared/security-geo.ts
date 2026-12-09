@@ -60,7 +60,32 @@ export interface LinkCheckResult {
   url: string;
   status: number;
   ok: boolean;
+  protected: boolean;
   redirected: boolean;
+}
+
+const ANTI_BOT_HOSTS = [
+  "linkedin.com",
+  "facebook.com",
+  "instagram.com",
+  "twitter.com",
+  "x.com",
+  "tiktok.com",
+  "amazon.",
+  "cloudflare.com",
+];
+
+function isAntiBotResponse(url: string, status: number): boolean {
+  if (status === 999 || status === 429) return true;
+  if (status === 403 || status === 401 || status === 405) {
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      return ANTI_BOT_HOSTS.some((d) => host.includes(d));
+    } catch {
+      return false;
+    }
+  }
+  return false;
 }
 
 const AI_BOTS: Array<{ bot: string; vendor: string }> = [
@@ -262,12 +287,14 @@ export async function checkLinksBatch(
       if (getRes) res = getRes;
     }
     if (!res) {
-      return { url, status: 0, ok: false, redirected: false };
+      return { url, status: 0, ok: false, protected: false, redirected: false };
     }
+    const isProtected = isAntiBotResponse(url, res.status);
     return {
       url,
       status: res.status,
-      ok: res.status >= 200 && res.status < 400,
+      ok: (res.status >= 200 && res.status < 400) || isProtected,
+      protected: isProtected,
       redirected: res.redirected,
     };
   };

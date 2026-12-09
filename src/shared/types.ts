@@ -50,6 +50,7 @@ export interface ImagesData {
   webp: number;
   lazy: number;
   missingDimensions: number;
+  missingDimensionsList?: MissingAltImage[];
 }
 
 export interface LinkItem {
