@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <title>Site Audit — WebAnalyzer Pro</title>
+  <style>
+    html, body { min-height: 100vh; }
+
+    /* Header */
+    .hdr {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-mark svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-sub { font-size: 11px; color: var(--ink-3); }
+    .hdr-domain {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-2);
+      background: var(--surface-2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .hdr-actions { display: flex; align-items: center; gap: 7px; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+    .step { display: none; }
+    .step.on { display: block; animation: fade 0.2s ease-out; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Config */
+    .intro { text-align: center; margin-bottom: 24px; }
+    .intro h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .intro p { font-size: 14px; color: var(--ink-3); max-width: 560px; margin: 0 auto; }
+    .config-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+    .config-card h2 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+      margin-bottom: 18px;
+    }
+    .cfg-row { margin-bottom: 18px; }
+    .cfg-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .cfg-label-text { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .cfg-label-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .cfg-hint { font-size: 11.5px; color: var(--ink-3); margin-top: 5px; }
+    input[type="range"] { width: 100%; accent-color: var(--ink); }
+    .cfg-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .cfg-toggle input { margin-top: 3px; accent-color: var(--ink); }
+    .cfg-toggle-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .cfg-toggle-desc { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+    .btn-primary {
+      width: 100%;
+      height: 44px;
+      background: var(--ink);
+      color: var(--surface);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Progress */
+    .prog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      max-width: 720px;
+      margin: 28px auto 0;
+      box-shadow: var(--shadow);
+    }
+    .prog-stage { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 6px; }
+    .prog-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .prog-bar-wrap { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .prog-bar { height: 100%; background: var(--ink); width: 0; transition: width 0.25s ease; border-radius: 999px; }
+    .prog-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+    .prog-current {
+      margin-top: 14px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prog-feed {
+      margin-top: 14px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .prog-feed-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .prog-feed-item:last-child { border-bottom: none; }
+    .prog-feed-url { flex: 1; font-family: var(--font-mono); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-cancel {
+      margin-top: 18px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .btn-cancel:hover { border-color: var(--err); color: var(--err); }
+
+    /* Results */
+    .results-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .results-hdr h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+    .results-hdr-sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; }
+    .results-actions { display: flex; gap: 8px; }
+    .btn-export {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-export:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-export.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-export.primary:hover { background: var(--accent-hover); }
+
+    .sum-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sum-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sum-num { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+    .sum-lbl { font-size: 10.5px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 5px; }
+    .sum-desc { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } .sum-grid { grid-template-columns: repeat(2, 1fr); } }
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-card h3 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .issue {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      margin: 0 -6px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .issue:last-child { border-bottom: none; }
+    .issue:hover { background: var(--surface-2); }
+    .issue-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .issue-dot.err { background: var(--err-solid); }
+    .issue-dot.warn { background: var(--warn-solid); }
+    .issue-text { flex: 1; font-size: 13px; color: var(--ink); }
+
+    .tech-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .tech-pill small { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+
+    /* Duplicates */
+    .dups-card { margin-bottom: 16px; }
+    .dup-group { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .dup-group:last-child { border-bottom: none; }
+    .dup-text { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+    .dup-url { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+
+    /* Table */
+    .tbl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .tbl-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tbl-search {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .tbl-search input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .tbl-filter {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tbl-filter.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .tbl-wrap { overflow: auto; max-height: 68vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead { position: sticky; top: 0; background: var(--surface); z-index: 5; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--ink); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--ink-2); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-2); }
+    .cell-url-link {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: block;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cell-url-link:hover { color: var(--accent); text-decoration: underline; }
+    .cell-title { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cell-num { text-align: right; }
+    .tbl-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+    }
+    .err-screen {
+      max-width: 500px;
+      margin: 60px auto;
+      text-align: center;
+      padding: 36px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    /* Clean print fallback if user triggers Cmd+P manually */
+    @media print {
+      .hdr, .results-actions, .tbl-toolbar, .tbl-foot { display: none !important; }
+      main { padding: 0; max-width: none; }
+      .tbl-wrap { max-height: none !important; overflow: visible !important; }
+      .panel-card, .sum-card, .tbl-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/results.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/i18n-FFvSt1Hj.js">
+  <link rel="modulepreload" crossorigin href="./assets/hosting-NsoVkGRi.js">
+  <link rel="modulepreload" crossorigin href="./assets/security-geo-BmfwM5CX.js">
+  <link rel="stylesheet" crossorigin href="./assets/i18n.css">
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><polyline points="3,7 7,17 12,10 17,17 21,7"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">
+          WebAnalyzer Pro <span class="badge b-neutral" id="sa-badge">SITE AUDIT</span>
+        </div>
+        <div class="brand-sub" id="logo-sub">v4.0 · Conexión Digital MM</div>
+      </div>
+    </div>
+    <div class="hdr-domain" id="hdr-domain">—</div>
+    <div class="hdr-actions">
+      <button class="btn-pill" id="btn-lang">EN</button>
+      <button class="btn-pill" id="btn-dark">
+        <span id="dark-icon"></span>
+        <span id="dark-label">Oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="step" id="step-error">
+      <div class="err-screen">
+        <h2 id="err-title" style="margin-bottom:8px">Error</h2>
+        <p id="err-msg" style="color:var(--ink-3)"></p>
+      </div>
+    </section>
+
+    <section class="step on" id="step-config">
+      <div class="intro">
+        <h1 id="sa-title">Auditoría completa del sitio</h1>
+        <p id="sa-intro"></p>
+      </div>
+      <div class="config-card">
+        <h2 id="sa-cfg-title">Configuración</h2>
+        <div class="cfg-row">
+          <div class="cfg-label">
+            <span class="cfg-label-text" id="lbl-max-pages"></span>
+            <span class="cfg-label-val num" id="max-pages-val">100</span>
+          </div>
+          <input type="range" id="max-pages" min="25" max="500" step="25" value="100" />
+          <div class="cfg-hint" id="hint-max-pages"></div>
+        </div>
+        <div class="cfg-row">
+          <div class="cfg-label">
+            <span class="cfg-label-text" id="lbl-concurrency"></span>
+            <span class="cfg-label-val num" id="concur-val">3</span>
+          </div>
+          <input type="range" id="concurrency" min="1" max="6" step="1" value="3" />
+          <div class="cfg-hint" id="hint-concurrency"></div>
+        </div>
+        <div class="cfg-row">
+          <label class="cfg-toggle">
+            <input type="checkbox" id="force-crawl" />
+            <div>
+              <div class="cfg-toggle-name" id="lbl-ignore-sitemap"></div>
+              <div class="cfg-toggle-desc" id="desc-ignore-sitemap"></div>
+            </div>
+          </label>
+        </div>
+        <button class="btn-primary" id="btn-start">
+          <span id="btn-start-txt">Iniciar auditoría</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="step" id="step-progress">
+      <div class="prog-card">
+        <div class="prog-stage" id="prog-stage"></div>
+        <div class="prog-title" id="prog-title"></div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+        <div class="prog-meta num">
+          <span id="prog-meta-l">0</span>
+          <span id="prog-meta-r">0</span>
+        </div>
+        <div class="prog-current" id="prog-current">—</div>
+        <div class="prog-feed" id="prog-feed"></div>
+        <button class="btn-cancel" id="btn-cancel">Cancelar</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-results">
+      <div class="results-hdr">
+        <div>
+          <h1 id="res-title">Resultados</h1>
+          <div class="results-hdr-sub" id="res-sub">—</div>
+        </div>
+        <div class="results-actions">
+          <button class="btn-export" id="btn-new-audit"></button>
+          <button class="btn-export" id="btn-md">
+            <span id="ico-md"></span>
+            <span id="txt-md">Copiar Markdown</span>
+          </button>
+          <button class="btn-export" id="btn-json">
+            <span id="ico-json"></span>
+            <span id="txt-json">JSON</span>
+          </button>
+          <button class="btn-export" id="btn-csv">
+            <span id="ico-csv"></span>
+            <span id="txt-csv">Exportar CSV</span>
+          </button>
+          <button class="btn-export primary" id="btn-pdf">
+            <span id="ico-pdf"></span>
+            <span id="txt-pdf">Descargar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sum-grid" id="sum-grid"></div>
+
+      <div class="panel-card" id="hosting-card" style="display:none;margin-bottom:16px">
+        <h3><span id="hdr-hosting">Hosting y Dominio</span></h3>
+        <div class="sum-grid" id="hosting-grid" style="margin-bottom:0"></div>
+      </div>
+
+      <div class="panel-card" id="sec-geo-card" style="display:none;margin-bottom:16px">
+        <h3><span id="hdr-sec-geo">Seguridad HTTP &amp; Preparación IA (GEO)</span></h3>
+        <div class="sum-grid" id="sec-geo-grid" style="margin-bottom:0"></div>
+      </div>
+
+      <div class="cols">
+        <div class="panel-card">
+          <h3><span id="hdr-issues"></span><span class="badge b-neutral num" id="iss-count">0</span></h3>
+          <div id="iss-list"></div>
+        </div>
+        <div class="panel-card">
+          <h3><span id="hdr-tech"></span><span class="badge b-neutral num" id="tech-count">0</span></h3>
+          <div class="tech-grid" id="tech-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel-card dups-card" id="dups-section" style="display:none">
+        <h3><span id="hdr-dups"></span><span class="badge b-neutral num" id="dup-count">0</span></h3>
+        <div id="dup-list"></div>
+      </div>
+
+      <div class="tbl-card">
+        <div class="tbl-toolbar">
+          <div class="tbl-search">
+            <input id="tbl-search" placeholder="" />
+          </div>
+          <button class="tbl-filter on" data-filter="all" id="flt-all"></button>
+          <button class="tbl-filter" data-filter="issues" id="flt-issues"></button>
+          <button class="tbl-filter" data-filter="errors" id="flt-errors"></button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="url">URL</th>
+                <th data-sort="status">HTTP</th>
+                <th data-sort="score">Score</th>
+                <th data-sort="title">Title</th>
+                <th data-sort="descLen">Desc</th>
+                <th data-sort="h1Count">H1</th>
+                <th data-sort="canonical">Canon</th>
+                <th data-sort="schemaCount">Schema</th>
+                <th data-sort="indexable">Index</th>
+                <th data-sort="imgSinAlt">No Alt</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+        <div class="tbl-foot">
+          <span id="tbl-count">0</span>
+          <span id="tbl-sort-hint"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

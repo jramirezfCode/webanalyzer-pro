@@ -35,19 +35,20 @@ Extensión de Chrome (**Manifest V3**) de código abierto escrita en **TypeScrip
 
 ---
 
-## Desarrollo y compilación
+## Instalación rápida en Chrome (sin programar)
+
+1. Haz clic en el botón verde **Code → Download ZIP** (o descarga el ZIP desde **Releases**).
+2. Descomprime el archivo descargado (`webanalyzer-pro-main.zip`).
+3. Abre `chrome://extensions/` en Google Chrome.
+4. Activa **Modo desarrollador** (esquina superior derecha).
+5. Haz clic en **Cargar descomprimida** y selecciona la carpeta **`dist/`** dentro de la carpeta descomprimida.
+
+## Desarrollo y compilación (opcional)
 
 ```bash
 npm install
-npm run check   # TypeScript typecheck + build de producción en dist/
+npm run check   # TypeScript typecheck + recompila dist/
 ```
-
-## Instalación en Chrome
-
-1. Ejecuta `npm run check` para generar la carpeta `dist/`.
-2. Abre `chrome://extensions/`.
-3. Activa el **Modo desarrollador**.
-4. Haz clic en **Cargar descomprimida** y selecciona la carpeta `dist/`.
 
 ---
 
