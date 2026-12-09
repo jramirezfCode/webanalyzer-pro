@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="/src/styles/theme.css" />
   <style>
     html, body {
-      width: 780px;
+      width: 796px;
       height: 600px;
       overflow: hidden;
     }
@@ -101,7 +101,7 @@
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 12px 16px 16px;
+      padding: 10px 16px 24px;
     }
     .content::-webkit-scrollbar { width: 5px; }
     .content::-webkit-scrollbar-thumb {
@@ -138,7 +138,7 @@
       display: grid;
       grid-template-columns: 1.45fr repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 7px;
     }
     .score-mini {
       display: flex;
@@ -185,8 +185,8 @@
       background: var(--ink);
       color: var(--surface);
       border-radius: 10px;
-      padding: 9px 13px;
-      margin-bottom: 11px;
+      padding: 7px 13px;
+      margin-bottom: 8px;
       text-align: left;
       transition: opacity 0.15s ease;
     }
@@ -252,8 +252,8 @@
     .ai {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 13px;
+      gap: 9px;
+      padding: 5.5px 12px;
       border-bottom: 1px solid var(--border);
     }
     .ai:last-child { border-bottom: none; }
@@ -438,7 +438,7 @@
     .rec-steps { list-style: decimal; padding-left: 20px; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
 
     /* Bottom actions */
-    .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .acts { display: grid; grid-template-columns: 1.2fr 1.2fr 0.75fr; gap: 8px; margin-top: 8px; }
     .abtn {
       height: 36px;
       border-radius: 9px;
@@ -965,7 +965,7 @@
             <span id="btn-copy-ico"></span>
             <span id="btn-copy-txt">Copiar Markdown</span>
           </button>
-          <button class="abtn a-copy" id="btn-json" style="flex:0 0 auto;padding:0 14px">
+          <button class="abtn a-copy" id="btn-json">
             <span id="btn-json-ico"></span>
             <span>JSON</span>
           </button>

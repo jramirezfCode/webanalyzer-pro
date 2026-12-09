@@ -652,17 +652,34 @@ function render(d: ScoredPageData): void {
             (img, idx) => `<div class="img-card" data-card-idx="${idx}">
               <div class="img-thumb-wrap" data-toggle-idx="${idx}">
                 <input type="checkbox" class="img-check" data-chk-idx="${idx}" aria-label="Select image ${idx + 1}" />
-                <img class="img-thumb" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
+                <img class="img-thumb" data-thumb-idx="${idx}" src="${esc(img.src)}" alt="${esc(img.alt)}" loading="lazy" />
                 <span class="img-ext">${esc(img.ext)}</span>
               </div>
               <div class="img-foot">
-                <span class="img-dim">${img.width && img.height ? `${img.width}×${img.height}` : "—"}</span>
+                <span class="img-dim" data-dim-idx="${idx}">${img.width && img.height ? `${img.width}×${img.height}` : "—"}</span>
                 <button class="btn-dl-img" data-img-idx="${idx}">${icons.download(11)}<span>${esc(dlLabel)}</span></button>
               </div>
             </div>`
           )
           .join("")
       : `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;padding:10px 0">${esc(tr.no_media_imgs)}</div>`;
+
+    // Populate real natural dimensions once each thumbnail finishes loading
+    imgGrid.querySelectorAll<HTMLImageElement>(".img-thumb").forEach((thumb) => {
+      const idx = Number(thumb.dataset.thumbIdx);
+      const updateDim = () => {
+        if (thumb.naturalWidth > 0 && thumb.naturalHeight > 0) {
+          const dimEl = imgGrid.querySelector<HTMLElement>(`.img-dim[data-dim-idx="${idx}"]`);
+          if (dimEl) dimEl.textContent = `${thumb.naturalWidth}×${thumb.naturalHeight}`;
+          if (imgs[idx]) {
+            imgs[idx].width = thumb.naturalWidth;
+            imgs[idx].height = thumb.naturalHeight;
+          }
+        }
+      };
+      if (thumb.complete) updateDim();
+      else thumb.addEventListener("load", updateDim, { once: true });
+    });
 
     const setCardSelected = (idx: number, selected: boolean) => {
       if (selected) selectedImageIndices.add(idx);
