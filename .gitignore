@@ -1,21 +1,5 @@
-# macOS
+node_modules/
+dist/
+dist.zip
 .DS_Store
-__MACOSX/
-._*
-
-# Windows
-Thumbs.db
-Desktop.ini
-
-# Build / release
-*.zip
-*.crx
-*.pem
-
-# IDE
-.vscode/
-.idea/
-*.sw?
-
-# Logs
 *.log

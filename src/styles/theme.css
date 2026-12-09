@@ -1,0 +1,160 @@
+/* WebAnalyzer Pro v4.0 — High-Contrast Apple Pro Minimalist Design System */
+
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e9e9ef;
+  --surface-hover: #dfe0e6;
+  --ink: #111113;
+  --ink-2: #3a3a3c;
+  --ink-3: #58585e;
+  --border: rgba(0, 0, 0, 0.13);
+  --border-strong: rgba(0, 0, 0, 0.24);
+  --accent: #0066cc;
+  --accent-hover: #0055b3;
+  --accent-soft: rgba(0, 102, 204, 0.13);
+  --ok: #15803d;
+  --ok-solid: #16a34a;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-solid: #d97706;
+  --warn-soft: #fef3c7;
+  --warn-row: rgba(217, 119, 6, 0.06);
+  --err: #b91c1c;
+  --err-solid: #dc2626;
+  --err-soft: #fee2e2;
+  --err-row: rgba(220, 38, 38, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  --radius: 11px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #141416;
+  --surface: #1e1e22;
+  --surface-2: #2c2c31;
+  --surface-hover: #38383f;
+  --ink: #f5f5f7;
+  --ink-2: #d1d1d6;
+  --ink-3: #a1a1a8;
+  --border: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --accent: #3b9eff;
+  --accent-hover: #5cb0ff;
+  --accent-soft: rgba(59, 158, 255, 0.2);
+  --ok: #4ade80;
+  --ok-solid: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.2);
+  --warn: #fcd34d;
+  --warn-solid: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.22);
+  --warn-row: rgba(245, 158, 11, 0.1);
+  --err: #fca5a5;
+  --err-solid: #ef4444;
+  --err-soft: rgba(239, 68, 68, 0.24);
+  --err-row: rgba(239, 68, 68, 0.12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+select {
+  font-family: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monochrome pill buttons */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-pill:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn-icon {
+  width: 28px;
+  padding: 0;
+}
+
+/* Badges — crisp, readable contrast */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.b-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid rgba(22, 163, 74, 0.28);
+}
+
+.b-warn {
+  background: var(--warn-solid);
+  color: #ffffff;
+}
+
+.b-err {
+  background: var(--err-solid);
+  color: #ffffff;
+}
+
+.b-neutral {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+.b-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

@@ -1,126 +1,58 @@
-# WebAnalyzer Pro 🔍
+# WebAnalyzer Pro v4.0
 
-**Extensión de Chrome para auditoría SEO completa** — Analiza páginas individuales o sitios completos. Detecta tecnologías, valida meta tags, schema, estructura y da recomendaciones de solución paso a paso.
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+![Manifest: V3](https://img.shields.io/badge/Manifest-V3-blue.svg)
+![Version: 4.0.0](https://img.shields.io/badge/Version-4.0.0-black.svg)
 
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](https://developer.chrome.com/docs/extensions/mv3/)
-[![Version](https://img.shields.io/badge/version-3.0-green.svg)](https://github.com/tu-usuario/webanalyzer-conexion)
-
----
-
-## ✨ Funcionalidades v3.3
-
-| Módulo | Descripción |
-|--------|-------------|
-| 📊 **Resumen** | Score SEO visual, alertas priorizadas, botones PDF y copiar |
-| 🌐 **Auditor de sitio** | Analiza TODAS las páginas del sitio — meta tags, H1, schema |
-| ⚙️ **Tecnologías** | CMS, tema, plugins, frameworks, analytics, CDN, servidor |
-| 🔎 **SEO** | Title, meta description, H1, canonical, Open Graph, Twitter Card |
-| 🧩 **Schema** | Datos estructurados JSON-LD con vista de código |
-| 📄 **Contenido** | Palabras, headings, imágenes, seguridad, HTTPS, GDPR |
-| 🔗 **Links** | Links internos y externos con conteo |
-| 🔥 **Soluciones** | Recomendaciones paso a paso + prioridad de errores |
-
-### Nuevas funciones v3.3
-- 🌐 **Toggle ES/EN** — idioma automático según el navegador, cambio con un clic
-- 🔥 **Pestaña Soluciones** — qué hacer + prioridad (CRÍTICO / ALTO / MEDIO / BAJO)
-- 📄 **PDF bilingüe** — reporte exportable incluye sección de recomendaciones
-- 📋 **Copiar resumen** — incluye las recomendaciones ordenadas por prioridad
-- 📌 **Punto rojo** en la pestaña Soluciones cuando hay problemas detectados
-- 🌙 **Modo oscuro** + licencia CC BY-NC 4.0
+Extensión de Chrome (**Manifest V3**) de código abierto escrita en **TypeScript + Vite** para auditoría SEO, técnica, de seguridad HTTP, preparación para IA (GEO), rendimiento, diseño, medios y stack tecnológico de páginas individuales o sitios completos.
 
 ---
 
-## 🚀 Instalación (modo desarrollador)
+## Módulos principales (v4.0)
 
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/tu-usuario/webanalyzer-conexion.git
-   ```
-
-2. Abre Chrome → `chrome://extensions/`
-
-3. Activa **Modo desarrollador** (esquina superior derecha)
-
-4. Clic en **Cargar descomprimida** → selecciona la carpeta `webanalyzer-conexion`
-
-5. ¡El ícono aparece en la barra de herramientas!
-
----
-
-## 📁 Estructura del proyecto
-
-```
-webanalyzer-conexion/
-├── manifest.json     # Config MV3 — v3.3
-├── popup.html        # UI del popup con todas las pestañas
-├── popup.js          # Lógica: i18n, análisis, render, PDF, soluciones
-├── content.js        # Script inyectado en la página analizada
-├── results.html      # UI del auditor de sitio completo
-├── results.js        # Lógica del auditor multi-página
-├── icon16.png
-├── icon48.png
-├── icon128.png
-├── LICENSE           # CC BY-NC 4.0
-└── README.md
-```
+- **Resumen Ejecutivo & Scoring SEO (0–100)**: evaluación en tiempo real con alertas ordenadas por severidad, validación de longitud óptima de `<title>` (30–65), `<meta description>` (80–165) y `<h1>` (20–70 caracteres), y exportación directa a **PDF vectorial** (`jsPDF` + `jspdf-autotable`) o texto.
+- **Detección Multicapa de Tecnologías + Hosting & Dominio**:
+  - Inspección en 4 capas: globals JS reales en `world: "MAIN"`, recursos cargados (`PerformanceResourceTiming`), señales DOM/meta y cabeceras HTTP crudas vía `chrome.webRequest`.
+  - Auto-detección de temas y plugins de WordPress (+50 conocidos + detección automática de plugins en `/wp-content/plugins/`).
+  - Resolución de proveedor de hosting, IP, ASN, ubicación, registrador de dominio, nameservers y fecha de expiración (DoH Google/Cloudflare + RDAP directo + 3 niveles de fallback IP).
+- **SEO & Schema JSON-LD**: auditoría completa de meta tags, encabezados H1–H3, Open Graph, Twitter Cards y datos estructurados JSON-LD con soporte recursivo para `@graph`.
+- **Simulador SERP & Social Preview**: vista previa interactiva en vivo para **Google Search (Desktop / Mobile)** y tarjetas sociales (**WhatsApp / Facebook / X**) con edición en tiempo real de Title y Meta Description.
+- **Seguridad HTTP & GEO / AI Readiness**:
+  - Calificación de seguridad HTTP (**A+ a F**) analizando `HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y contenido mixto HTTP.
+  - Verificación de archivos técnicos (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/ads.txt`).
+  - Auditoría **GEO (0–100)** y estado de acceso para crawlers de IA (`GPTBot`, `OAI-SearchBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`).
+- **Contenido, Core Web Vitals & Accesibilidad (a11y)**:
+  - Métricas reales (`TTFB`, `FCP`, `LCP`, `CLS`), desglose visual del peso transferido por tipo de recurso (`Imágenes`, `JS`, `CSS`, `Fuentes`, `Otros`).
+  - Auditoría de accesibilidad (0–100): saltos de jerarquía de encabezados, botones sin etiqueta accesible, inputs sin `<label>` y enlaces vacíos.
+- **Links & Verificador de Enlaces Rotos**: conteo real de enlaces internos/externos, etiquetas `nofollow`/`sponsored` y comprobación en lote de códigos HTTP (`200`, `301`, `404`, `ERR`) con filtro de enlaces rotos.
+- **Diseño (Paleta & Tipografía)**: extracción de paleta de colores con copia rápida de HEX o variables `:root` CSS, y detección de fuentes de encabezados y cuerpo.
+- **Medios & Capturas de Pantalla**:
+  - Captura de pantalla visible o **página completa** (scroll-stitching automático con ocultación de elementos fijos/sticky) en PNG, JPG o WebP.
+  - Galería inteligente de imágenes (incluye lazy-load, `srcset`, `<picture>`, fondos CSS, Elementor y recursos cargados) con descarga individual o por lote y conversión de formato.
+- **Soluciones Contextuales**: guía paso a paso priorizada y adaptada a la plataforma detectada (WordPress, Shopify, Next.js, Astro, Webflow, Wix, etc.).
+- **Site Audit (Sitio completo)**: rastreo vía `robots.txt` / sitemaps recursivos o crawler interno, detección de duplicados (Title, Description, H1), filtrado, exportación a CSV y reporte PDF multi-página.
+- **Interfaz moderna**: diseño minimalista de alta legibilidad, modo claro/oscuro persistente e internacionalización completa **ES / EN**.
 
 ---
 
-## 🌐 Idiomas
-
-| Idioma | Detección | Cambio manual |
-|--------|-----------|---------------|
-| 🇪🇸 Español | `navigator.language` empieza con `es` | Botón **EN** en el header |
-| 🇺🇸 English | Cualquier otro idioma | Botón **ES** en el header |
-
-La preferencia se guarda en `localStorage`.
-
----
-
-## 🔥 Pestaña Soluciones
-
-Cada problema detectado incluye:
-- **Título del problema** con badge de prioridad (CRÍTICO / ALTO / MEDIO / BAJO)
-- **Pasos numerados** para resolverlo (específicos para WordPress, manual, etc.)
-- **Agrupación por prioridad** — saber qué corregir primero
-
-Problemas cubiertos: title, meta description, H1, canonical, HTTPS, og:image, Schema, alt en imágenes.
-
----
-
-## 📤 Para subir a GitHub
+## Desarrollo y compilación
 
 ```bash
-git init
-git add .
-git commit -m "WebAnalyzer Pro v3.3 - i18n + Soluciones + Auditor de sitio"
-git branch -M main
-git remote add origin https://github.com/tu-usuario/webanalyzer-conexion.git
-git push -u origin main
+npm install
+npm run check   # TypeScript typecheck + build de producción en dist/
 ```
 
----
+## Instalación en Chrome
 
-## 🤝 Contribuciones
-
-Bienvenidas para uso **no comercial**:
-
-1. Fork del repo
-2. `git checkout -b feature/mi-mejora`
-3. `git commit -m 'Agrega mejora'`
-4. `git push origin feature/mi-mejora`
-5. Abre un Pull Request
+1. Ejecuta `npm run check` para generar la carpeta `dist/`.
+2. Abre `chrome://extensions/`.
+3. Activa el **Modo desarrollador**.
+4. Haz clic en **Cargar descomprimida** y selecciona la carpeta `dist/`.
 
 ---
 
-## 📄 Licencia
+## Licencia
 
-**Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)**
+Distribuido bajo la licencia **MIT** (Código Abierto). Consulta el archivo [LICENSE](./LICENSE) para más detalles.
 
-Puedes usar, compartir y adaptar libremente **sin fines comerciales** dando crédito a Conexión Digital MM.
-Para uso comercial, contacta directamente.
-
----
-
-**WebAnalyzer Pro v3.3** | by Conexión Digital MM 🚀
+**WebAnalyzer Pro v4.0** · by Conexión Digital MM
