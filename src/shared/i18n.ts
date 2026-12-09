@@ -18,7 +18,7 @@ export const TECH_SECTIONS: Array<{
   { key: "misc", label_es: "Backend & Estándares", label_en: "Backend & Standards" },
 ];
 
-export const TECH_DESC_ES: Record<string, string> = {
+const TECH_DESC_ES: Record<string, string> = {
   WordPress: "CMS open source líder mundial.",
   Shopify: "Plataforma de e-commerce gestionada.",
   Wix: "Constructor visual de sitios web en la nube.",
@@ -86,7 +86,7 @@ export const TECH_DESC_ES: Record<string, string> = {
   "HTTP/3": "Protocolo HTTP de última generación sobre QUIC.",
 };
 
-export const TECH_DESC_EN: Record<string, string> = {
+const TECH_DESC_EN: Record<string, string> = {
   WordPress: "World's leading open-source CMS.",
   Shopify: "Managed all-in-one e-commerce platform.",
   Wix: "Cloud-based visual website builder.",

@@ -1,4 +1,5 @@
 import { collectSchemaTypes } from "../shared/scoring";
+import { evaluateSecurityHeadersFromMap } from "../shared/security-geo";
 import { detectTechnologies } from "../shared/tech-detector";
 import type {
   AccessibilityAudit,
@@ -7,7 +8,6 @@ import type {
   LinkItem,
   MediaImageItem,
   PageData,
-  SecurityHeadersData,
   TechDetectionSignals,
   TransferBreakdown,
 } from "../shared/types";
@@ -22,7 +22,8 @@ declare global {
 if (!window.__waContentLoaded) {
   window.__waContentLoaded = true;
 
-  chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (sender.id !== chrome.runtime.id) return false;
     if (request?.action === "analyze") {
       const timeout = setTimeout(() => {
         sendResponse({ success: false, error: "timeout" });
@@ -366,7 +367,6 @@ function extractPageData(
     scripts,
     resourceUrls,
     metaGenerator: getMeta("generator"),
-    metaTags: {},
     domSignals,
     wpThemePaths,
     wpPluginPaths,
@@ -379,7 +379,12 @@ function extractPageData(
   const design = extractDesignTokens();
   const mediaImages = extractMediaImages(pageUrl);
   const a11y = extractAccessibilityAudit(htmlLang);
-  const securityHeaders = evaluateSecurityHeaders(headers, isHttps);
+  const mixedContentCount = isHttps
+    ? document.querySelectorAll(
+        "img[src^='http://'], script[src^='http://'], iframe[src^='http://'], link[href^='http://'][rel='stylesheet']"
+      ).length
+    : 0;
+  const securityHeaders = evaluateSecurityHeadersFromMap(headers, isHttps, mixedContentCount);
 
   return {
     pageUrl,
@@ -501,46 +506,6 @@ function extractAccessibilityAudit(htmlLang: string): AccessibilityAudit {
     missingLang,
     score: Math.max(0, score),
   };
-}
-
-function evaluateSecurityHeaders(
-  headers: Record<string, string>,
-  isHttps: boolean
-): SecurityHeadersData {
-  const secKeys = [
-    "strict-transport-security",
-    "content-security-policy",
-    "x-frame-options",
-    "x-content-type-options",
-    "referrer-policy",
-    "permissions-policy",
-    "cross-origin-opener-policy",
-  ];
-  const secHeaders: Record<string, string> = {};
-  for (const k of secKeys) {
-    if (headers[k]) secHeaders[k] = headers[k];
-  }
-
-  let mixedContentCount = 0;
-  if (isHttps) {
-    const els = document.querySelectorAll("img[src^='http://'], script[src^='http://'], iframe[src^='http://'], link[href^='http://'][rel='stylesheet']");
-    mixedContentCount = els.length;
-  }
-
-  let score = 0;
-  if (isHttps) score += 20;
-  if (secHeaders["strict-transport-security"]) score += 20;
-  if (secHeaders["content-security-policy"]) score += 20;
-  if (secHeaders["x-frame-options"] || secHeaders["content-security-policy"]?.includes("frame-ancestors")) score += 12;
-  if (secHeaders["x-content-type-options"]) score += 10;
-  if (secHeaders["referrer-policy"]) score += 10;
-  if (secHeaders["permissions-policy"]) score += 8;
-  if (mixedContentCount > 0) score = Math.max(0, score - 15);
-
-  const grade: SecurityHeadersData["grade"] =
-    score >= 92 ? "A+" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : score >= 35 ? "D" : "F";
-
-  return { headers: secHeaders, mixedContentCount, grade, score };
 }
 
 function rgbToHex(rgbStr: string): string | null {

@@ -262,7 +262,6 @@ async function analyzeHomepageMeta(url: string): Promise<{
     scripts,
     resourceUrls: [],
     metaGenerator: doc.querySelector('meta[name="generator" i]')?.getAttribute("content") || "",
-    metaTags: {},
     domSignals: {
       ngVersion: doc.querySelector("[ng-version]")?.getAttribute("ng-version") || false,
       nextData: Boolean(doc.getElementById("__NEXT_DATA__")),

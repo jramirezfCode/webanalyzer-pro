@@ -151,7 +151,6 @@ export interface TechDetectionSignals {
   scripts: string[];
   resourceUrls: string[];
   metaGenerator: string;
-  metaTags: Record<string, string>;
   domSignals: Record<string, string | boolean>;
   wpThemePaths: string[];
   wpPluginPaths: string[];

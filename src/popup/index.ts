@@ -848,9 +848,20 @@ function renderSerpPreview(d: ScoredPageData): void {
   if (socialCard) {
     const ogTitle = d.og_title || titleVal || host;
     const ogDesc = d.og_desc || descVal || "";
+    let safeOgImage = "";
+    if (d.og_image) {
+      try {
+        const resolved = new URL(d.og_image, d.pageUrl);
+        if (resolved.protocol === "https:" || resolved.protocol === "http:") {
+          safeOgImage = resolved.href;
+        }
+      } catch {
+        // ignore invalid og:image URL
+      }
+    }
     socialCard.innerHTML = `
       <div class="social-img-wrap">
-        ${d.og_image ? `<img src="${esc(d.og_image)}" alt="og:image" />` : `<span>${currentLang === "en" ? "No og:image (1200×630 recommended)" : "Sin og:image (recomendado 1200×630)"}</span>`}
+        ${safeOgImage ? `<img src="${esc(safeOgImage)}" alt="og:image" />` : `<span>${currentLang === "en" ? "No og:image (1200×630 recommended)" : "Sin og:image (recomendado 1200×630)"}</span>`}
       </div>
       <div class="social-body">
         <div class="social-host">${esc(host)}</div>

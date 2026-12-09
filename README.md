@@ -10,7 +10,7 @@ Extensión de Chrome (**Manifest V3**) de código abierto escrita en **TypeScrip
 
 ## Módulos principales (v4.0)
 
-- **Resumen Ejecutivo & Scoring SEO (0–100)**: evaluación en tiempo real con alertas ordenadas por severidad, validación de longitud óptima de `<title>` (30–65), `<meta description>` (80–165) y `<h1>` (20–70 caracteres), y exportación directa a **PDF vectorial** (`jsPDF` + `jspdf-autotable`) o texto.
+- **Resumen Ejecutivo & Scoring SEO (0–100)**: evaluación en tiempo real con alertas ordenadas por severidad, validación de longitud óptima de `<title>` (30–65), `<meta description>` (80–165) y `<h1>` (20–70 caracteres), y exportación directa a **PDF vectorial** (`jsPDF` + `jspdf-autotable`), **Markdown (listo para IA)** o **JSON**.
 - **Detección Multicapa de Tecnologías + Hosting & Dominio**:
   - Inspección en 4 capas: globals JS reales en `world: "MAIN"`, recursos cargados (`PerformanceResourceTiming`), señales DOM/meta y cabeceras HTTP crudas vía `chrome.webRequest`.
   - Auto-detección de temas y plugins de WordPress (+50 conocidos + detección automática de plugins en `/wp-content/plugins/`).
@@ -30,7 +30,7 @@ Extensión de Chrome (**Manifest V3**) de código abierto escrita en **TypeScrip
   - Captura de pantalla visible o **página completa** (scroll-stitching automático con ocultación de elementos fijos/sticky) en PNG, JPG o WebP.
   - Galería inteligente de imágenes (incluye lazy-load, `srcset`, `<picture>`, fondos CSS, Elementor y recursos cargados) con descarga individual o por lote y conversión de formato.
 - **Soluciones Contextuales**: guía paso a paso priorizada y adaptada a la plataforma detectada (WordPress, Shopify, Next.js, Astro, Webflow, Wix, etc.).
-- **Site Audit (Sitio completo)**: rastreo vía `robots.txt` / sitemaps recursivos o crawler interno, detección de duplicados (Title, Description, H1), filtrado, exportación a CSV y reporte PDF multi-página.
+- **Site Audit (Sitio completo)**: rastreo vía `robots.txt` / sitemaps recursivos o crawler interno, tarjeta de **Seguridad HTTP & GEO/IA**, detección de duplicados (Title, Description, H1), filtrado y exportación a **PDF multi-página**, **CSV**, **Markdown (IA)** y **JSON**.
 - **Interfaz moderna**: diseño minimalista de alta legibilidad, modo claro/oscuro persistente e internacionalización completa **ES / EN**.
 
 ---

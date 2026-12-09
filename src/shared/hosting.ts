@@ -7,7 +7,7 @@ const MULTI_PART_TLDS = new Set([
   "co.uk", "org.uk", "ac.uk", "com.au", "com.es", "co.jp", "co.in",
 ]);
 
-export function getRootDomain(hostname: string): string {
+function getRootDomain(hostname: string): string {
   const clean = hostname.toLowerCase().replace(/^www\./, "");
   const parts = clean.split(".");
   if (parts.length <= 2) return clean;

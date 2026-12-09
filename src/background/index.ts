@@ -418,8 +418,12 @@ async function runFullPageCaptureInBackground(
   await chrome.tabs.create({ url, active: true });
 }
 
-// Allow Popup / Capture page to trigger analysis, screenshots, or fetch stitched slices
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+// Allow Popup / Site Audit / Capture pages to trigger analysis, screenshots, or fetch headers
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  const extPrefix = chrome.runtime.getURL("");
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(extPrefix)) {
+    return false;
+  }
   if (msg?.action === "analyzeTab" && typeof msg.tabId === "number" && typeof msg.url === "string") {
     analyzeAndCacheTab(msg.tabId, msg.url, true, Boolean(msg.forceRefresh)).then(sendResponse);
     return true;
@@ -466,6 +470,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
   if (msg?.action === "getRawHeaders" && typeof msg.url === "string") {
+    if (!isSupportedUrl(msg.url)) {
+      sendResponse({ success: false, headers: {} });
+      return true;
+    }
     fetchResponseHeaders(-1, msg.url).then((headers) => {
       sendResponse({ success: true, headers });
     });

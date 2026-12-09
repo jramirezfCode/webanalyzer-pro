@@ -70,6 +70,9 @@ export async function downloadConvertedImage(
   src: string,
   format: ImageExportFormat
 ): Promise<void> {
+  if (!/^(https?:\/\/|data:image\/)/i.test(src)) {
+    throw new Error("Unsupported image URL protocol");
+  }
   const res = await fetch(src, { credentials: "omit" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const blob = await res.blob();
